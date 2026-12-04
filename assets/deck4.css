@@ -1,0 +1,24 @@
+
+/* Cadres formels : équations en affichage, avec légende des symboles */
+.def.formal { padding: 30px 34px 24px; }
+.def.formal .lead { font-size: 28px; line-height: 1.4; color: var(--fg); margin-bottom: 4px; }
+.eq { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: .2em; font: 500 42px/1.45 var(--serif); color: var(--head); background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 6px 22px; margin: 8px 0; text-align: center; }
+.eq.sm { font-size: 36px; }
+.eq i { font-style: italic; }
+.eq .rel { padding: 0 .35em; color: var(--accent); }
+.eq sup, .eq sub { font-size: .62em; line-height: 0; }
+.eq .gap { display: inline-block; width: 1.4em; }
+.frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 .15em; font-size: .86em; line-height: 1.15; }
+.frac > span:first-child { border-bottom: 2px solid currentColor; padding: 0 .3em .06em; }
+.frac > span:last-child { padding: .06em .3em 0; }
+.bigop { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; line-height: 1; margin: 0 .25em; }
+.bigop .lim { font-size: .5em; }
+.bigop .sg { font-size: 1.7em; line-height: 1; }
+.eqrow { display: grid; gap: 0; margin: 4px 0; }
+.eql { font: 800 19px var(--font); letter-spacing: .13em; text-transform: uppercase; color: var(--muted); margin-top: 8px; }
+.eqrow .eq { margin: 4px 0 2px; }
+.where { margin-top: 12px; padding-top: 12px; border-top: 2px dashed var(--line); }
+.where .wl { display: block; font: 800 19px var(--font); letter-spacing: .15em; text-transform: uppercase; color: var(--accent); margin-bottom: 6px; }
+.legend { display: grid; grid-template-columns: auto 1fr; gap: 6px 18px; align-items: baseline; font-size: 26px; line-height: 1.35; }
+.legend .sym { font: italic 500 32px var(--serif); color: var(--head); text-align: right; white-space: nowrap; }
+.legend .sym.up { font-style: normal; }

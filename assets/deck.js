@@ -52,7 +52,7 @@
       for (i = 0; i < els.length && !res; i++) {
         e = els[i];
         if (!e.clientHeight || !e.clientWidth || /(^|\s)(arr|ac|cell|mb|mb-row|mb-arrow|ops)(\s|$)/.test(e.className + '')) continue;
-        if (e.ownerSVGElement || (e.closest && e.closest('.eq')) || (e.parentNode && e.parentNode.classList && e.parentNode.classList.contains('t3') && /^svg$/i.test(e.tagName))) continue;
+        if (e.ownerSVGElement || (e.parentNode && e.parentNode.classList && e.parentNode.classList.contains('t3') && /^svg$/i.test(e.tagName))) continue;
         if (e.scrollHeight > e.clientHeight + 4 || e.scrollWidth > e.clientWidth + 4) res = true;
       }
       box.style.flex = pf;
@@ -60,7 +60,7 @@
     }
     if (!s._gate && over()) {
       for (var d = 0.96; d >= 0.62; d -= 0.04) { box.style.zoom = d; z = d; if (!over()) break; }
-    } else if (h0 < avail * 0.9 && !(s._gate && box.classList.contains('a4'))) {
+    } else if (h0 < avail * 0.9) {
       /* on n'agrandit pas au-delà d'une police d'environ 42 px à l'écran (plus gros = illisible et disproportionné) */
       var fs0 = 0;
       [].forEach.call(box.querySelectorAll('*'), function (e) {
