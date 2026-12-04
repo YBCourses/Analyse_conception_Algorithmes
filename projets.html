@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Projets · Conception et Analyse des Algorithmes</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap">
+<link rel="stylesheet" href="assets/theme.css?v=20261203">
+<style>
+  body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--font); font-size: 17px; line-height: 1.55; }
+  .wrap { box-sizing: border-box; width: 100%; max-width: 1180px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  header.top { background: var(--cover-bg); color: var(--cover-fg); }
+  header.top .wrap { padding-block: 40px 40px; display: grid; gap: 14px; }
+  .plate { background: #fff; border-radius: 12px; padding: 8px 16px; display: inline-flex; justify-self: start; box-shadow: 0 8px 24px rgba(0,0,0,.25); margin-bottom: 8px; }
+  .plate img { height: 52px; width: auto; display: block; }
+  .eyebrow { font-weight: 700; font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--cover-accent); }
+  h1 { margin: 0; font-size: clamp(30px, 5vw, 50px); line-height: 1.08; font-weight: 800; text-wrap: balance; max-width: 26ch; }
+  .meta { display: flex; flex-wrap: wrap; gap: 8px 28px; font-size: 16px; opacity: .88; }
+  nav.tabs { background: var(--surface); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 10; }
+  nav.tabs .wrap { display: flex; gap: 6px; align-items: center; }
+  nav.tabs a { text-decoration: none; color: var(--muted); font: 700 16px var(--font); padding: 14px 20px; border-bottom: 3px solid transparent; }
+  nav.tabs a.on { color: var(--accent); border-bottom-color: var(--accent); }
+  nav.tabs a:hover { color: var(--head); }
+  nav.tabs .sp { flex: 1; }
+  .tbtn { border: 1px solid var(--line); background: var(--surface); color: var(--fg); border-radius: 8px; padding: 6px 14px; font: 600 14px var(--font); cursor: pointer; }
+  main .wrap { padding-block: 8px 64px; }
+  h2 { font-size: 24px; margin: 34px 0 14px; color: var(--head); }
+  h3 { margin: 0; color: var(--head); }
+  .lead { font-size: 19px; color: var(--fg); max-width: 70ch; }
+  .steps { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); counter-reset: st; }
+  .step { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; counter-increment: st; }
+  .step::before { content: counter(st); display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 99px; background: var(--accent); color: #fff; font-weight: 800; margin-bottom: 8px; }
+  :root[data-theme="dark"] .step::before { color: #06121f; }
+  .step b { display: block; color: var(--head); font-size: 17px; margin-bottom: 4px; }
+  .step span { color: var(--muted); font-size: 15.5px; }
+  ul.rules { margin: 0; padding-left: 22px; display: grid; gap: 8px; }
+  .twocol { display: grid; gap: 22px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); }
+  .box { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px 22px; }
+  .box h3 { font-size: 18px; margin-bottom: 8px; }
+  table.crit { border-collapse: collapse; width: 100%; font-size: 15.5px; }
+  table.crit td { padding: 7px 8px; border-top: 1px solid var(--line); vertical-align: top; }
+  table.crit td:first-child { font-weight: 700; color: var(--head); width: 38%; }
+  .grid { display: grid; gap: 18px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 10px; text-decoration: none; color: inherit; transition: border-color .2s, transform .2s; }
+  .card:hover { border-color: var(--blue); transform: translateY(-2px); }
+  .card .num { font: 800 14px var(--font); color: var(--accent); letter-spacing: .1em; text-transform: uppercase; }
+  .card h3 { font-size: 20px; line-height: 1.25; }
+  .card p { margin: 0; color: var(--muted); font-size: 15.5px; }
+  .grp { margin-top: auto; padding-top: 8px; border-top: 1px dashed var(--line); font-size: 14.5px; color: var(--muted); }
+  .grp b { color: var(--head); }
+  .grp.set { color: var(--fg); }
+  .pill { display: inline-block; padding: 2px 12px; border-radius: 99px; font-size: 12.5px; font-weight: 700; background: var(--surface-2); color: var(--muted); }
+  .pill.ok { background: var(--ok-soft); color: var(--ok); }
+  .back { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; color: var(--accent); font-weight: 700; margin: 24px 0 6px; }
+  .proj h1x { display: none; }
+  .ptitle { font-size: clamp(28px, 4.4vw, 42px); line-height: 1.1; margin: 4px 0 8px; font-weight: 800; color: var(--head); }
+  .pnum { font: 800 14px var(--font); color: var(--accent); letter-spacing: .12em; text-transform: uppercase; }
+  .groupbox { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; background: var(--accent-soft); border: 1px solid var(--blue); border-radius: 12px; padding: 12px 16px; margin: 14px 0 6px; }
+  .groupbox .chip { background: var(--surface); border: 1px solid var(--line); border-radius: 99px; padding: 3px 14px; font-weight: 600; font-size: 15px; }
+  .groupbox.empty { background: var(--surface-2); border-style: dashed; border-color: var(--line); color: var(--muted); }
+  .prob { border-left: 5px solid var(--accent); background: var(--surface); border-radius: 0 12px 12px 0; padding: 14px 20px; font-size: 19px; color: var(--head); font-weight: 600; margin: 8px 0 4px; }
+  .defis { display: grid; gap: 14px; margin-top: 12px; }
+  .defi { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px 20px; display: grid; gap: 6px; grid-template-columns: auto 1fr; column-gap: 18px; }
+  .defi .sc { grid-row: 1 / span 3; font: 800 13px var(--font); text-align: center; color: var(--accent); background: var(--accent-soft); border-radius: 12px; padding: 10px 12px; min-width: 76px; align-self: start; letter-spacing: .06em; text-transform: uppercase; }
+  .defi .sc b { display: block; font-size: 26px; letter-spacing: 0; }
+  .defi h4 { margin: 0; font-size: 18px; color: var(--head); }
+  .defi .st { display: inline-block; justify-self: start; font: 700 13px var(--font); background: var(--surface-2); color: var(--head); border: 1px solid var(--line); border-radius: 99px; padding: 2px 12px; }
+  .defi p { margin: 0; }
+  .note { font-size: 15px; color: var(--muted); }
+  .mono { font-family: 'JetBrains Mono', ui-monospace, Consolas, monospace; font-size: .92em; }
+  a:focus-visible, button:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+  @media (max-width: 560px) { .defi { grid-template-columns: 1fr; } .defi .sc { grid-row: auto; justify-self: start; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="plate"><img src="assets/inpt-logo.png" alt="INPT, Institut National des Postes et Télécommunications"></div>
+    <div class="eyebrow" id="h-ecole"></div>
+    <h1 id="h-titre"></h1>
+    <div class="meta"><span id="h-module"></span><span id="h-ens"></span></div>
+  </div>
+</header>
+<nav class="tabs" aria-label="Sections du site">
+  <div class="wrap"><a href="index.html">Séances</a><a href="projets.html" class="on" aria-current="page">Projets</a><span class="sp"></span><button class="tbtn" id="theme" type="button">Thème clair / sombre</button></div>
+</nav>
+<main>
+  <div class="wrap" id="root"></div>
+</main>
+
+<script src="assets/course.js?v=20261203"></script>
+<script src="assets/projets.js?v=20261203"></script>
+<script>
+(function () {
+  var C = window.COURSE, PJ = window.PROJETS, root = document.getElementById('root');
+  function $(id) { return document.getElementById(id); }
+  function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
+  function esc(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
+  $('h-ecole').textContent = C.ecole + ' · ' + C.annee;
+  $('h-titre').textContent = 'Projet fil rouge';
+  $('h-module').textContent = C.module;
+  $('h-ens').innerHTML = 'Enseignant : <b>' + esc(C.enseignant) + '</b>';
+
+  function groupLine(p) {
+    var g = p.groupe;
+    if (!g || !g.membres || !g.membres.length) return '<b>Groupe à venir</b> · tirage au sort à la séance 4';
+    return '<b>' + esc(g.nom || 'Groupe') + '</b> · ' + g.membres.map(esc).join(', ');
+  }
+  function overview() {
+    document.title = 'Projets · ' + C.titre;
+    root.innerHTML = '';
+    var c = PJ.cadre;
+    root.append(el('h2', null, 'Comment fonctionne le projet'), el('p', 'lead', esc(c.resume)));
+    var st = el('div', 'steps'); c.etapes.forEach(function (e) { st.appendChild(el('div', 'step', '<b>' + esc(e.t) + '</b><span>' + esc(e.d) + '</span>')); });
+    root.appendChild(st);
+    var two = el('div', 'twocol');
+    var b1 = el('div', 'box'); b1.innerHTML = '<h3>Les règles du jeu</h3>'; var ul = el('ul', 'rules'); c.regles.forEach(function (r) { ul.appendChild(el('li', null, r)); }); b1.appendChild(ul);
+    var b2 = el('div', 'box'); b2.innerHTML = '<h3>Ce que vous rendez</h3>'; var ul2 = el('ul', 'rules'); c.livrables.forEach(function (r) { ul2.appendChild(el('li', null, esc(r))); }); b2.appendChild(ul2);
+    b2.appendChild(el('h3', null, '<span style="display:block;margin-top:16px">Comment c’est évalué</span>'));
+    var tb = el('table', 'crit'); c.evaluation.forEach(function (r) { var tr = el('tr'); tr.append(el('td', null, esc(r[0])), el('td', null, esc(r[1]))); tb.appendChild(tr); }); b2.appendChild(tb);
+    two.append(b1, b2); root.appendChild(two);
+
+    root.append(el('h2', null, 'Les dix projets'), el('p', 'note', 'Chaque groupe reçoit un projet par tirage au sort. Les dix projets sont différents, mais ils mobilisent les mêmes outils au fil des séances. Cliquez sur un projet pour lire sa problématique et ses défis.'));
+    var gr = el('div', 'grid');
+    PJ.projets.forEach(function (p) {
+      var a = el('a', 'card'); a.href = '#p' + p.n;
+      var set = p.groupe && p.groupe.membres && p.groupe.membres.length;
+      a.innerHTML = '<div class="num">Projet ' + p.n + '</div><h3>' + esc(p.titre) + '</h3><p>' + esc(p.accroche) + '</p><div class="grp' + (set ? ' set' : '') + '">' + groupLine(p) + '</div>';
+      gr.appendChild(a);
+    });
+    root.appendChild(gr);
+    window.scrollTo(0, 0);
+  }
+  function detail(n) {
+    var p = PJ.projets.filter(function (x) { return x.n === n; })[0];
+    if (!p) return overview();
+    document.title = p.titre + ' · Projets';
+    root.innerHTML = '';
+    var back = el('a', 'back', '← Tous les projets'); back.href = '#'; root.appendChild(back);
+    root.append(el('div', 'pnum', 'Projet ' + p.n), el('div', 'ptitle', esc(p.titre)));
+    var set = p.groupe && p.groupe.membres && p.groupe.membres.length;
+    var gb = el('div', 'groupbox' + (set ? '' : ' empty'));
+    if (set) { gb.appendChild(el('b', null, esc(p.groupe.nom || 'Groupe'))); p.groupe.membres.forEach(function (m) { gb.appendChild(el('span', 'chip', esc(m))); }); }
+    else gb.innerHTML = 'Groupe à venir : le tirage au sort a lieu à la séance 4.';
+    root.appendChild(gb);
+    root.append(el('h2', null, 'Le contexte'), el('p', 'lead', esc(p.contexte)));
+    root.append(el('h2', null, 'La problématique'), el('div', 'prob', esc(p.probleme)));
+    root.appendChild(el('p', 'note', '<b>Les données.</b> ' + esc(p.donnees)));
+    root.append(el('h2', null, 'Vos défis, séance après séance'), el('p', 'note', 'On ne vous dit pas comment faire. Chaque défi impose une structure ou une méthode, à vous de modéliser le problème pour qu’elle y réponde, de la programmer en Python, de la mesurer et de la justifier. Les défis des séances 1 à 3 forment le socle, ceux des séances 4 à 6 s’ajoutent au fur et à mesure.'));
+    var ds = el('div', 'defis');
+    p.defis.forEach(function (d) {
+      var box = el('div', 'defi');
+      box.append(el('div', 'sc', 'Séance<b>' + d.s + '</b>'), el('h4', null, esc(d.titre)), el('span', 'st', esc(d.structure === 'Mesure' ? 'Mesurer et comparer' : d.structure)), el('p', null, esc(d.enonce)));
+      ds.appendChild(box);
+    });
+    root.appendChild(ds);
+    var c = PJ.cadre;
+    root.append(el('h2', null, 'À rendre'), (function () { var ul = el('ul', 'rules'); c.livrables.forEach(function (r) { ul.appendChild(el('li', null, esc(r))); }); return ul; })());
+    var nav = el('div', null); nav.style.cssText = 'display:flex;justify-content:space-between;margin-top:34px;gap:12px;flex-wrap:wrap';
+    var pr = PJ.projets[n - 2], nx = PJ.projets[n];
+    var a1 = el('a', 'back', pr ? '← ' + esc(pr.titre) : ''); a1.href = pr ? '#p' + pr.n : '#'; if (!pr) a1.style.visibility = 'hidden';
+    var a2 = el('a', 'back', nx ? esc(nx.titre) + ' →' : ''); a2.href = nx ? '#p' + nx.n : '#'; if (!nx) a2.style.visibility = 'hidden';
+    nav.append(a1, a2); root.appendChild(nav);
+    window.scrollTo(0, 0);
+  }
+  function route() { var m = /^#p(\d+)$/.exec(location.hash); if (m) detail(parseInt(m[1], 10)); else overview(); }
+  window.addEventListener('hashchange', route); route();
+
+  $('theme').addEventListener('click', function () {
+    var r = document.documentElement, dark = r.getAttribute('data-theme') === 'dark' || (!r.getAttribute('data-theme') && matchMedia('(prefers-color-scheme: dark)').matches);
+    var nt = dark ? 'light' : 'dark'; r.setAttribute('data-theme', nt);
+    try { localStorage.setItem('inpt-theme', nt); } catch (e) {}
+  });
+  try { var t0 = localStorage.getItem('inpt-theme'); if (t0) document.documentElement.setAttribute('data-theme', t0); } catch (e) {}
+})();
+</script>
+</body>
+</html>

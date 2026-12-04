@@ -1,0 +1,1089 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Séance 4 · Hachage et diviser pour régner</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Source+Serif+4:wght@600;700&display=swap">
+<link rel="stylesheet" href="../assets/theme.css?v=1796309102284">
+<link rel="stylesheet" href="../assets/deck.css?v=1796309102284">
+<style>
+  /* Éléments propres à cette séance */
+  .flow { display: flex; align-items: center; justify-content: center; gap: 26px; }
+  .fbox { background: var(--surface); border: 3px solid var(--line); border-radius: 22px; padding: 26px 34px; text-align: center; font-size: 34px; line-height: 1.35; box-shadow: 0 14px 36px rgba(15,53,87,.08); }
+  .fbox.algo { background: var(--cover-bg); color: #fff; border-color: var(--cover-bg); min-width: 320px; font-size: 30px; }
+  .fbox .mono { white-space: nowrap; }
+  .fbox { padding: 24px 28px; font-size: 32px; }
+  .flow { gap: 16px; }
+  .fbox.algo small { color: #BCD3E8; font-size: 26px; }
+  .fbox .mono { font-size: 38px; color: var(--accent); font-weight: 700; }
+  .fbox b.l { display: block; font-size: 20px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+  .fbox.algo b.l { color: var(--cover-accent); }
+  .farrow { font-size: 64px; color: var(--blue); line-height: 1; }
+  .tl { position: relative; display: grid; grid-template-columns: repeat(6, 1fr); gap: 22px; padding-top: 40px; flex: 1; align-content: start; }
+  .tl::before { content: ""; position: absolute; left: 4%; right: 4%; top: 62px; height: 6px; background: var(--line); border-radius: 3px; }
+  .tl .nd { position: relative; display: flex; flex-direction: column; gap: 16px; align-items: stretch; }
+  .tl .dot { width: 52px; height: 52px; border-radius: 50%; background: var(--surface); border: 6px solid var(--line); margin: 0 auto; display: grid; place-items: center; font-weight: 800; font-size: 24px; color: var(--muted); z-index: 1; }
+  .tl .nd.now .dot { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .tl .nd .panel { padding: 26px 24px; font-size: 27px; flex: 1; }
+  .tl .nd.now .panel { background: var(--cover-bg); color: #fff; border-color: var(--cover-bg); }
+  .tl .nd.now .panel h3 { color: #fff; }
+  .tl .nd.now .small { color: #A9C2DB; }
+  .tl h3 { font-size: 34px; }
+  .cyc { display: grid; grid-template-columns: repeat(6, 1fr); gap: 0; align-items: stretch; }
+  .cyc .c { position: relative; background: var(--surface); border: 3px solid var(--line); border-radius: 22px; padding: 26px 20px; text-align: center; font-size: 29px; line-height: 1.3; margin-right: 38px; box-shadow: 0 14px 36px rgba(15,53,87,.07); }
+  .cyc .c:last-child { margin-right: 0; }
+  .cyc .c::after { content: "›"; position: absolute; right: -37px; top: 50%; transform: translateY(-58%); font-size: 64px; color: var(--blue); }
+  .cyc .c:last-child::after { display: none; }
+  .cyc .c b.n { display: grid; place-items: center; width: 62px; height: 62px; border-radius: 50%; background: var(--accent); color: #fff; font-size: 32px; margin: 0 auto 14px; }
+  .cyc .c.hot { background: var(--cover-bg); color: #fff; border-color: var(--cover-bg); }
+  .cyc .c.hot b.n { background: var(--cover-accent); color: #06121f; }
+  .mach { text-align: center; }
+  .mach .ic { font-size: 74px; line-height: 1; margin-bottom: 8px; }
+  .mach .sec { font: 800 78px var(--mono); color: var(--head); }
+  .mach .opsb { display: inline-block; margin-top: 12px; background: var(--ok-soft); color: var(--ok); font: 700 28px var(--mono); border-radius: 12px; padding: 8px 18px; }
+  .dbl { display: grid; grid-template-columns: 1fr 120px 1fr; gap: 22px; align-items: center; background: var(--surface); border: 2px solid var(--line); border-radius: 20px; padding: 28px 38px; font-size: 38px; box-shadow: 0 8px 22px rgba(15,53,87,.06); }
+  .dbl .nm { font: 700 36px var(--mono); color: var(--accent); text-align: right; }
+  .dbl .ef b { color: var(--head); }
+  .dbl .ar { font-size: 44px; text-align: center; color: var(--blue); }
+  .sq { display: inline-block; width: 46px; height: 46px; border-radius: 10px; margin: 5px; }
+  .sq.f { background: var(--c-one); } .sq.l { background: var(--blue); } .sq.l2 { background: var(--c-n2); }
+  .doll { border: 5px solid var(--blue); border-radius: 34px; padding: 22px 26px; background: color-mix(in srgb, var(--accent-soft) 80%, transparent); font: 700 28px var(--serif); color: var(--head); }
+  .doll.d2 { border-color: var(--c-nlog); } .doll.d3 { border-color: var(--c-n2); } .doll.d4 { border-color: var(--c-exp); }
+  .fibchips { display: flex; gap: 18px; align-items: center; flex-wrap: nowrap; }
+  .fibchips .ch { width: 118px; height: 118px; border-radius: 22px; border: 4px solid var(--blue); background: var(--accent-soft); display: grid; place-items: center; font: 800 52px var(--mono); color: var(--head); }
+  .fibchips .ch.s { border-color: var(--ok); background: var(--ok-soft); }
+  .fibchips .pl { font-size: 38px; color: var(--muted); }
+  .rl { display: flex; flex-direction: column; gap: 16px; align-items: center; }
+  .blk { background: var(--accent); color: #fff; border-radius: 14px; padding: 12px 30px; font: 700 30px var(--mono); }
+  :root[data-theme="dark"] .blk { color: #06121f; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .blk { color: #06121f; } }
+  .blk.b2 { background: var(--c-n2); color: #fff; }
+  .gridmini { display: grid; gap: 6px; }
+  .gridmini i { width: 34px; height: 34px; border-radius: 7px; background: var(--accent); }
+  .eq { font: 700 78px var(--serif); color: var(--head); text-align: center; line-height: 1.2; }
+  .eqc { display: grid; grid-template-columns: repeat(3, 1fr); gap: 26px; text-align: center; font-size: 30px; margin-top: 14px; }
+  .eqc div { background: var(--accent-soft); border-radius: 16px; padding: 16px 20px; color: var(--head); }
+  .fm { font: 700 66px var(--serif); text-align: center; color: var(--head); }
+  .ann { display: grid; grid-template-columns: repeat(3, 1fr); gap: 26px; margin-top: 8px; font-size: 31px; }
+  .ann div { background: var(--panel); border-radius: 18px; padding: 20px 26px; }
+  .ann b { display: block; font: 800 40px var(--mono); color: var(--accent); margin-bottom: 4px; }
+  .mini { width: 100%; height: auto; }
+  .mini text { fill: var(--muted); font-size: 22px; }
+</style>
+</head>
+<body data-autofit>
+<div id="viewport">
+<div id="stage">
+<div id="bar"></div>
+<header id="head">
+  <div class="brand"><img class="logo" src="../assets/inpt-logo.png" alt="INPT, Institut National des Postes et Télécommunications"><span class="sep"></span><span class="course">Conception et Analyse des Algorithmes</span></div>
+  <div id="chip"></div>
+</header>
+
+<section class="slide cover">
+  <div class="plate"><img src="../assets/inpt-logo.png" alt="INPT, Institut National des Postes et Télécommunications"></div>
+  <div class="eyebrow">Module M111 · Algorithmique et Programmation · AP 3</div>
+  <h1>Conception et Analyse des Algorithmes</h1>
+  <div class="sub2">Séance 4 · Hachage et diviser pour régner</div>
+  <div class="who"><b>Yassine Ben-Aboud</b><br><span>INPT · Année universitaire 2026–2027</span></div>
+  <aside class="notes">Accueil. Même format que les séances précédentes : cours et TD avec simulations, puis présentation du cadre du projet fil rouge en fin de séance. Le fil de la séance : les séances 2 et 3 ont montré comment ranger les données ; aujourd’hui on apprend à les retrouver très vite (hachage) et à les trier vite (diviser pour régner).</aside>
+</section>
+
+<section class="slide">
+  <h2 class="title">Là où nous en sommes</h2>
+  <p class="sub">La séance 3 a donné des structures qui cherchent en <b>Θ(log n)</b>. On peut pourtant en vouloir plus.</p>
+  <div class="grid3">
+    <div class="panel col step" data-g="1"><span class="tag">Arbre de recherche</span><h3>Chercher : Θ(log n)</h3><div class="small">Si l’arbre est équilibré. Pour un million de valeurs, il faut encore une vingtaine de comparaisons.</div></div>
+    <div class="panel col step" data-g="2"><span class="tag">Tas</span><h3>Le minimum : Θ(1)</h3><div class="small">Mais chercher une valeur quelconque coûte Θ(n) : un tas n’est pas fait pour cela.</div></div>
+    <div class="panel col step" data-g="3"><span class="tag">Tris vus au départ</span><h3>Θ(n²)</h3><div class="small">Insertion, sélection : très lents sur de grands tableaux. Le tri par tas (séance 3) fait Θ(n log n).</div></div>
+  </div>
+  <div class="callout step" data-g="4">Aujourd’hui : <b>retrouver une donnée en une seule opération</b> (le hachage), et <b>trier en Θ(n log n)</b> de deux nouvelles façons (diviser pour régner).</div>
+</section>
+
+<section class="slide">
+  <h2 class="title">Question d’échauffement</h2>
+  <p class="sub">Une école compte 100 000 étudiants, numérotés de 0 à 99 999. Au mieux, combien de fiches faut-il consulter pour retrouver celle de l’étudiant <b>n° 48 213</b> ?</p>
+  <div class="grid4" style="flex:none">
+    <div class="panel step" data-g="1" style="text-align:center;font:700 40px var(--mono)">1</div>
+    <div class="panel step" data-g="1" style="text-align:center;font:700 40px var(--mono)">17</div>
+    <div class="panel step" data-g="1" style="text-align:center;font:700 40px var(--mono)">1 000</div>
+    <div class="panel step" data-g="1" style="text-align:center;font:700 40px var(--mono)">100 000</div>
+  </div>
+  <div class="callout step" data-g="2">Votez à main levée. La réponse est <b>1</b> : si le numéro sert d’<b>adresse</b>, la fiche 48 213 est dans la case 48 213 d’un tableau. Le <b>hachage</b> généralise cette idée.</div>
+  <aside class="notes">17 serait la dichotomie (log₂ 100 000 ≈ 16,6), 100 000 le parcours complet. Laisser les étudiants proposer, puis révéler.</aside>
+</section>
+
+<section class="slide">
+  <h2 class="title">Six séances pour apprendre à concevoir et à comparer des algorithmes</h2>
+  <div class="tl">
+    <div class="nd"><div class="dot">1</div><div class="panel"><h3>Complexité</h3><div class="small">Mesurer, comparer, prévoir le coût d’un algorithme</div></div></div>
+    <div class="nd"><div class="dot">2</div><div class="panel"><h3>Structures linéaires</h3><div class="small">Mémoire en C, listes, piles, files</div></div></div>
+    <div class="nd"><div class="dot">3</div><div class="panel"><h3>Arbres et tas</h3><div class="small">Arbres binaires, ABR, tas, file de priorité</div></div></div>
+    <div class="nd now"><div class="dot">4</div><div class="panel"><h3>Hachage et diviser pour régner</h3><div class="small">Tables, tri fusion, tri rapide, projet</div></div></div>
+    <div class="nd"><div class="dot">5</div><div class="panel"><h3>Glouton et prog. dynamique</h3><div class="small">Choix local, mémoïsation</div></div></div>
+    <div class="nd"><div class="dot">6</div><div class="panel"><h3>Graphes</h3><div class="small">Parcours, plus courts chemins</div></div></div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2 class="title">Au programme aujourd’hui</h2>
+  <div class="split even">
+    <ol class="num">
+      <li class="step"><span><b>Le hachage</b><br><span class="small">calculer l’adresse d’une donnée, gérer les collisions, mesurer le coût</span></span></li>
+      <li class="step"><span><b>Diviser pour régner</b><br><span class="small">une stratégie générale, puis deux applications : tri fusion et tri rapide</span></span></li>
+      <li class="step"><span><b>Le projet fil rouge</b><br><span class="small">le cadre, les groupes et le tirage au sort des dix projets</span></span></li>
+    </ol>
+    <div class="panel navy col" style="gap:20px">
+      <span class="tag" style="color:var(--cover-accent)">Objectifs</span>
+      <h3>À la fin de la séance, vous saurez :</h3>
+      <ul class="lst sm" style="color:#E6F0FA">
+        <li>expliquer comment une <b>fonction de hachage</b> donne une adresse</li>
+        <li>résoudre les <b>collisions</b> par chaînage ou par sondage</li>
+        <li>relier le coût d’une table au <b>facteur de charge</b></li>
+        <li>écrire et suivre un <b>tri fusion</b> et un <b>tri rapide</b></li>
+        <li>choisir un tri selon le cas d’usage</li>
+        <li>connaître le cadre du projet fil rouge et votre groupe</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="slide divider">
+  <div class="plate"><img src="../assets/inpt-logo.png" alt="INPT"></div>
+  <div class="big">1</div>
+  <div class="eyebrow">Chapitre 1</div>
+  <h2>Le hachage</h2>
+  <div class="q">Comment retrouver une donnée en <b>une seule opération</b>, en calculant directement où elle est rangée ?</div>
+</section>
+
+<section class="slide" data-ch="1" data-chname="Le hachage">
+  <h2 class="title">Retrouver sans chercher</h2>
+  <div class="grid3">
+    <div class="panel col step" data-g="1"><span class="tag">Vestiaire</span><h3>Le ticket n° 48</h3><div>Le numéro de votre ticket est le numéro du <b>casier</b>. Personne ne fouille les autres casiers : on va <b>droit</b> au bon.</div></div>
+    <div class="panel col step" data-g="2"><span class="tag">Tableau</span><h3>T[48]</h3><div>En C, <span class="mono">t[48]</span> se lit en <b>une seule opération</b>, que le tableau contienne 100 ou 100 millions de cases.</div></div>
+    <div class="panel col step" data-g="3"><span class="tag">Dictionnaire</span><h3>nom → numéro</h3><div>Un annuaire associe une <b>clé</b> (un nom) à une <b>valeur</b> (un numéro). On voudrait le même accès direct.</div></div>
+  </div>
+  <div class="keep step" data-g="4">Quand la clé <b>est</b> l’adresse, chercher coûte <b>Θ(1)</b>. Reste à fabriquer une adresse à partir de n’importe quelle clé.</div>
+</section>
+
+<section class="slide" data-ch="1" data-chname="Le hachage">
+  <h2 class="title">L’adressage direct, et sa limite</h2>
+  <div class="split even">
+    <div class="col" style="gap:22px">
+      <div class="panel step" data-g="1"><b>Numéro d’étudiant</b> entre 0 et 99 999 : un tableau de 100 000 cases suffit. Chaque étudiant a sa case. <b>Ça marche.</b></div>
+      <div class="panel step" data-g="2"><b>Numéro de téléphone</b> à 10 chiffres : il faudrait <b>10 000 000 000 cases</b> pour ranger, disons, 1 000 contacts. Plus de 99,999 % des cases resteraient <b>vides</b>.</div>
+    </div>
+    <div class="col" style="gap:22px">
+      <table class="tbl" style="font-size:30px">
+        <tr class="step" data-g="3"><th></th><th>Étudiants</th><th>Téléphones</th></tr>
+        <tr class="step" data-g="3"><td>Clés possibles</td><td class="mono">100 000</td><td class="mono">10<sup>10</sup></td></tr>
+        <tr class="step" data-g="3"><td>Clés utilisées</td><td class="mono">100 000</td><td class="mono">1 000</td></tr>
+        <tr class="step" data-g="3"><td>Cases utiles</td><td class="mono">100 %</td><td class="mono">0,00001 %</td></tr>
+      </table>
+      <div class="callout step" data-g="4">Il faut <b>comprimer</b> l’énorme espace des clés vers un <b>petit tableau</b>.</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-ch="1" data-chname="Le hachage">
+  <h2 class="title">L’idée du hachage</h2>
+  <div class="grid3">
+    <div class="panel col step" data-g="1"><span class="tag">Étape 1</span><h3>Un petit tableau</h3><div>On prend un tableau de <b>m cases</b>, avec m proche du nombre de clés à ranger. Pas un tableau géant.</div></div>
+    <div class="panel col step" data-g="2"><span class="tag">Étape 2</span><h3>Une fonction h</h3><div>La <b>fonction de hachage</b> transforme n’importe quelle clé en un <b>indice</b> entre 0 et m − 1 : c’est l’adresse de la clé.</div></div>
+    <div class="panel col step" data-g="3"><span class="tag">Étape 3</span><h3>Ranger et retrouver</h3><div>Pour <b>ranger</b> ou <b>chercher</b> une clé k, on calcule <b>h(k)</b> et on va directement à cette case.</div></div>
+  </div>
+  <div class="split" style="flex:none;margin-top:6px">
+    <div class="panel step" data-g="4" style="text-align:center;font:700 34px var(--mono)">clé k → h(k) → case</div>
+    <div class="callout step" data-g="4" style="font-size:30px">Exemple simple : <span class="mono">h(k) = k mod 7</span>. Le reste d’une division est toujours entre 0 et 6.</div>
+  </div>
+</section>
+
+<section class="slide" data-ch="1" data-chname="Le hachage">
+  <h2 class="title">Une première fonction de hachage, volontairement simple</h2>
+  <div class="split even">
+    <div class="col" style="gap:18px">
+      <div class="panel step" data-g="1"><b>① Un code par lettre.</b> Chaque caractère est stocké comme un nombre : <span class="mono">a</span> = 97, <span class="mono">b</span> = 98, <span class="mono">l</span> = 108…</div>
+      <div class="panel step" data-g="2"><b>② On additionne</b> les codes de toutes les lettres du mot : on obtient un entier.</div>
+      <div class="panel step" data-g="3"><b>③ On prend le reste</b> de la division par <b>m</b> (la taille de la table). Le reste est toujours entre 0 et m − 1 : c’est l’indice de la case.</div>
+    </div>
+    <div class="col" style="gap:18px">
+      <div class="panel step" data-g="4" style="font-size:30px"><b>À la main, pour « algo », avec m = 7 :</b><div class="eq sm">97 + 108 + 103 + 111 <span class="rel">=</span> 419</div><div class="eq sm">419 mod 7 <span class="rel">=</span> 6</div>Le mot « algo » ira donc dans la <b>case 6</b>.</div>
+      <div class="callout step" data-g="5"><b>Attention.</b> Cette fonction sert à <b>comprendre le mécanisme</b>, pas à travailler pour de vrai. Après la démonstration, nous chercherons ses défauts.</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-ch="1" data-chname="Le hachage">
+  <h2 class="title">Calculez une adresse</h2>
+  <div class="obj">
+    <div class="panel"><span class="tag">Objectif</span><div>Voir comment un mot devient un indice de tableau.</div></div>
+    <div class="panel"><span class="tag">À observer</span><div>La <b>somme des codes</b> des lettres, puis le <b>reste</b> de la division par 7. La case obtenue s’allume.</div></div>
+    <div class="panel"><span class="tag">À essayer</span><div>Essayez « algo », « file », « table », puis « arbre » : que remarquez-vous ?</div></div>
+  </div>
+  <div id="sim-hfn" class="step gate"></div>
+</section>
+
+<section class="slide" data-ch="1" data-chname="Le hachage">
+  <h2 class="title">Cette fonction est-elle bonne ?</h2>
+  <p class="sub">La démonstration a déjà montré un défaut possible : deux mots dans la même case. Vérifions deux soupçons.</p>
+  <div class="grid2" style="gap:36px">
+    <div class="panel col step" data-g="1"><span class="tag">Soupçon 1</span><h3>L’ordre des lettres est ignoré</h3><div>Une somme ne change pas si on permute les termes. Donc « tri » et « rit », qui ont les <b>mêmes lettres</b>, auront la <b>même case</b>.</div></div>
+    <div class="panel col step" data-g="2"><span class="tag">Soupçon 2</span><h3>La répartition est irrégulière</h3><div>Les sommes de mots courts sont proches les unes des autres : beaucoup de mots risquent de s’<b>entasser</b> dans quelques cases, et d’autres cases restent vides.</div></div>
+  </div>
+  <div class="keep step" data-g="3">Nous rangeons 18 mots dans 7 cases. Regardez où ils tombent, puis comparez avec une fonction qui tient compte de l’<b>ordre</b> des lettres.</div>
+</section>
+
+<section class="slide" data-ch="1" data-chname="Le hachage">
+  <h2 class="title">Les défauts de la somme des lettres</h2>
+  <div class="obj">
+    <div class="panel"><span class="tag">Objectif</span><div>Mesurer la répartition de 18 mots avec deux fonctions de hachage.</div></div>
+    <div class="panel"><span class="tag">À observer</span><div>La <b>case la plus remplie</b> (en bleu) et le sort des anagrammes <b>tri</b> et <b>rit</b> (en rouge s’ils sont dans la même case).</div></div>
+    <div class="panel"><span class="tag">À essayer</span><div>Passez d’une fonction à l’autre. Combien de mots dans la case la plus remplie ?</div></div>
+  </div>
+  <div id="sim-hbad" class="step gate"></div>
+</section>
+
+<section class="slide" data-ch="1" data-chname="Le hachage">
+  <h2 class="title">Les mots du hachage</h2>
+  <p class="sub">Voici le vocabulaire exact. Chaque lettre sera utilisée jusqu’à la fin de la séance.</p>
+  <div class="split even">
+    <div class="col" style="gap:20px">
+      <div class="def step" data-g="1" data-t="Les clés"><div class="lead" style="font-size:28px;line-height:1.4"><i>U</i> est l’ensemble de toutes les clés <b>possibles</b> (l’univers), gigantesque. Seules <i>n</i> clés, formant l’ensemble <i>K</i>, sont <b>réellement</b> rangées.</div><div class="eq sm"><i>K</i> <span class="rel">⊂</span> <i>U</i><span class="gap"></span><i>n</i> <span class="rel">=</span> |<i>K</i>| <span class="rel">≪</span> |<i>U</i>|</div></div>
+      <div class="def step" data-g="2" data-t="La table"><div class="lead" style="font-size:28px;line-height:1.4">Une <b>table de hachage</b> est un tableau <i>T</i> de <i>m</i> cases, numérotées de 0 à <i>m</i> − 1.</div><div class="eq sm"><i>T</i>[0], <i>T</i>[1], …, <i>T</i>[<i>m</i> − 1]</div></div>
+      <div class="def step" data-g="3" data-t="La fonction"><div class="lead" style="font-size:28px;line-height:1.4">La <b>fonction de hachage</b> <i>h</i> associe à chaque clé <i>k</i> l’indice de sa case.</div><div class="eq sm"><i>h</i> : <i>U</i> <span class="rel">→</span> {0, 1, …, <i>m</i> − 1}<span class="gap"></span><i>k</i> <span class="rel">↦</span> <i>h</i>(<i>k</i>)</div></div>
+    </div>
+    <div class="col" style="gap:20px">
+      <div class="def formal step" data-g="4" data-t="Cadre formel"><div class="lead">Deux grandeurs servent à parler d’une table :</div><div class="eqrow"><span class="eql">Facteur de charge</span><div class="eq sm"><i>α</i> <span class="rel">=</span> <span class="frac"><span><i>n</i></span><span><i>m</i></span></span></div></div><div class="eqrow"><span class="eql">Collision</span><div class="eq sm"><i>k</i> <span class="rel">≠</span> <i>k</i>′<span class="gap"></span>et<span class="gap"></span><i>h</i>(<i>k</i>) <span class="rel">=</span> <i>h</i>(<i>k</i>′)</div></div><div class="where"><span class="wl">où</span><div class="legend"><span class="sym"><i>α</i></span><span>le taux de remplissage : 0 pour une table vide, 1 pour une table pleine</span><span class="sym"><i>k</i>, <i>k</i>′</span><span>deux clés différentes qui tombent dans la même case</span></div></div></div>
+      <div class="panel step" data-g="5"><b>Exemple</b> avec <i>h</i>(<i>k</i>) = <i>k</i> mod 7, donc <i>m</i> = 7 :<div class="eq sm"><i>h</i>(33) <span class="rel">=</span> 33 mod 7 <span class="rel">=</span> 5</div><div class="eq sm"><i>h</i>(12) <span class="rel">=</span> 12 mod 7 <span class="rel">=</span> 5</div><div style="font-size:27px">Même case : c’est une <b>collision</b>.</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-ch="1" data-chname="Le hachage">
+  <h2 class="title">Une bonne fonction de hachage</h2>
+  <div class="grid3">
+    <div class="panel col step" data-g="1"><span class="tag">Critère 1</span><h3>Déterministe</h3><div>La même clé donne <b>toujours</b> la même case. Sans cela, on ne retrouverait jamais ce qu’on a rangé.</div></div>
+    <div class="panel col step" data-g="2"><span class="tag">Critère 2</span><h3>Rapide</h3><div>Le calcul de h(k) doit coûter <b>très peu</b> (quelques opérations). Sinon le gain disparaît.</div></div>
+    <div class="panel col step" data-g="3"><span class="tag">Critère 3</span><h3>Bien répartie</h3><div>Les clés doivent se répartir <b>uniformément</b> entre les cases, pour éviter les paquets.</div></div>
+  </div>
+  <div class="split even">
+    <div class="callout bad step" data-g="4" style="font-size:28px"><b>Mauvais choix.</b> <span class="mono">k mod 10</span> sur des numéros qui <b>finissent presque tous par 0</b> : toutes les clés tombent dans la case 0.</div>
+    <div class="callout bad step" data-g="4" style="font-size:28px"><b>Autre piège.</b> « somme des lettres » donne la <b>même case</b> à « tri » et « rit » : les anagrammes sont toujours en collision.</div>
+  </div>
+  <div class="keep step" data-g="5">En pratique : un <b>m premier</b> (7, 11, 101…) et une fonction qui <b>mélange</b> les chiffres ou les lettres.</div>
+</section>
+
+<section class="slide" data-ch="1" data-chname="Le hachage">
+  <h2 class="title">Les collisions sont inévitables</h2>
+  <div class="split even">
+    <div class="col" style="gap:24px">
+      <div class="panel step" data-g="1"><b>Principe des tiroirs</b> : si on range plus de clés que de cases (n &gt; m), deux clés au moins partagent une case. Aucune fonction ne peut l’éviter.</div>
+      <div class="panel step" data-g="2">Même avec <b>n &lt; m</b>, les collisions arrivent <b>vite</b> : c’est le fameux <b>paradoxe des anniversaires</b>. Voyons-le.</div>
+    </div>
+    <div class="col" style="gap:22px">
+      <div class="callout step" data-g="3">Une table de hachage ne cherche donc pas à éviter les collisions : elle doit <b>savoir les gérer</b>.</div>
+      <div class="panel navy step" data-g="4" style="font-size:30px"><span class="tag" style="color:var(--cover-accent)">Deux solutions</span>1. <b>Chaîner</b> les clés qui partagent une case.<br>2. <b>Chercher une autre case</b> libre.</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-ch="1" data-chname="Le hachage">
+  <h2 class="title">Le paradoxe des anniversaires : l’énoncé</h2>
+  <div class="split even">
+    <div class="col" style="gap:20px">
+      <div class="panel step" data-g="1"><b>La question.</b> Dans une salle de <b>23 personnes</b>, quelle est la probabilité que deux personnes au moins aient leur anniversaire le <b>même jour</b> ?</div>
+      <div class="panel step" data-g="2"><b>L’intuition</b> répond : très faible, 23 jours sur 365, environ 6 %. <b>La réalité</b> : plus de <b>50 %</b>.</div>
+      <div class="panel step" data-g="3"><b>Pourquoi ?</b> Il ne faut pas compter les personnes, mais les <b>paires</b> : 23 personnes forment :<div class="eq sm"><span class="frac"><span>23 × 22</span><span>2</span></span> <span class="rel">=</span> 253</div>paires, chacune pouvant tomber sur la même date.</div>
+    </div>
+    <div class="col" style="gap:20px">
+      <div class="panel navy step" data-g="4" style="font-size:30px"><span class="tag" style="color:var(--cover-accent)">Le lien avec le hachage</span>Les <b>personnes</b> sont les <b>clés</b>, les <b>jours</b> sont les <b>cases</b> (m = 365). Deux anniversaires identiques, c’est une <b>collision</b>.</div>
+      <div class="callout step" data-g="5">Nous allons mesurer cette probabilité, en faisant varier le nombre de clés et le nombre de cases.</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-ch="1" data-chname="Le hachage">
+  <h2 class="title">Le paradoxe des anniversaires</h2>
+  <div class="obj">
+    <div class="panel"><span class="tag">Objectif</span><div>Mesurer la probabilité qu’au moins deux clés tombent dans la même case.</div></div>
+    <div class="panel"><span class="tag">À observer</span><div>La barre de probabilité, et la <b>part de cases occupées</b> quand elle dépasse 50 %.</div></div>
+    <div class="panel"><span class="tag">À essayer</span><div>Avec m = 365, trouvez n pour dépasser 50 %. Passez ensuite à 100 000 cases.</div></div>
+  </div>
+  <div id="sim-bday" class="step gate"></div>
+</section>
+
+<section class="slide" data-ch="1" data-chname="Le hachage">
+  <h2 class="title">Les collisions arrivent tôt</h2>
+  <div class="split even">
+    <div class="col" style="gap:24px">
+      <div class="txt step" data-g="1">Pour <b>23 personnes</b> et 365 jours, la probabilité d’un anniversaire commun dépasse <b>50 %</b>. Pour une table de m cases, la première collision survient après environ <b>√m</b> clés.</div>
+      <div class="callout step" data-g="2">Conséquence : même une table presque <b>vide</b> a des collisions. Il faut les prévoir dès la conception.</div>
+    </div>
+    <div class="def formal step" data-g="3" data-t="Cadre formel"><div class="lead">On range <i>n</i> clés au hasard dans <i>m</i> cases.</div><div class="eqrow"><span class="eql">Probabilité d’aucune collision</span><div class="eq sm"><i>P</i><sub>sans</sub> <span class="rel">=</span> <span class="bigop"><span class="lim"><i>n</i> − 1</span><span class="sg">∏</span><span class="lim"><i>i</i> = 0</span></span> ( 1 − <span class="frac"><span><i>i</i></span><span><i>m</i></span></span> )</div></div><div class="eqrow"><span class="eql">Probabilité d’au moins une collision</span><div class="eq sm"><i>P</i> <span class="rel">=</span> 1 − <i>P</i><sub>sans</sub> <span class="rel">≈</span> 1 − <i>e</i><sup>−<span class="frac"><span><i>n</i>²</span><span>2<i>m</i></span></span></sup></div></div><div class="eqrow"><span class="eql">Elle atteint 1/2 pour</span><div class="eq sm"><i>n</i> <span class="rel">≈</span> 1,18 √<i>m</i><span class="gap"></span>(<i>m</i> = 365 : <i>n</i> ≈ 23)</div></div><div class="where"><span class="wl">où</span><div class="legend"><span class="sym"><i>n</i></span><span>le nombre de clés</span><span class="sym"><i>m</i></span><span>le nombre de cases</span><span class="sym"><i>i</i></span><span>le nombre de clés déjà rangées : i / m est la probabilité que la suivante tombe sur une case occupée</span><span class="sym"><i>e</i></span><span>la constante 2,718…, base de l’exponentielle</span></div></div></div>
+  </div>
+</section>
+
+<section class="slide" data-ch="1" data-chname="Le hachage">
+  <h2 class="title">Deux familles de solutions</h2>
+  <div class="grid2" style="gap:36px">
+    <div class="panel col step" data-g="1"><span class="tag">Famille 1</span><h3>Le chaînage</h3><div>Chaque case contient une <b>liste chaînée</b> de toutes les clés qui s’y rangent. Les collisions s’empilent dans la liste. On retrouve les listes de la séance 2.</div></div>
+    <div class="panel col step" data-g="2"><span class="tag">Famille 2</span><h3>L’adressage ouvert</h3><div>Une <b>seule clé par case</b>. En cas de collision, on <b>cherche une autre case libre</b> en suivant une règle (par exemple, la case suivante : le <b>sondage linéaire</b>).</div></div>
+  </div>
+  <div class="keep step" data-g="3">Nous les étudions l’une après l’autre : d’abord ce qu’elles font, puis le cadre formel, puis le code en C.</div>
+</section>
+
+<section class="slide" data-ch="1" data-chname="Le hachage">
+  <h2 class="title">Le chaînage : l’idée</h2>
+  <div class="split even">
+    <div class="col" style="gap:18px">
+      <div class="panel step" data-g="1"><b>Chaque case contient une liste.</b> Plusieurs clés peuvent ainsi partager la même case : elles forment une <b>chaîne</b>.</div>
+      <div class="panel step" data-g="2"><b>Insérer</b> : calculer l’adresse h(k), puis ajouter la clé <b>en tête</b> de la liste de cette case.</div>
+      <div class="panel step" data-g="3"><b>Chercher</b> : calculer h(k), aller à cette case, puis <b>parcourir sa liste</b>. Les autres cases ne sont jamais regardées.</div>
+    </div>
+    <div class="col" style="gap:14px;align-items:center">
+      <div class="small step" data-g="4">Exemple : 12, 19 et 33 ont tous l’adresse 5 (<span class="mono">mod 7</span>).</div>
+      <div id="st-ch-idea" class="step" data-g="4"></div>
+      <div class="callout step" data-g="5">Dans la démonstration, observez la <b>case en bleu</b> et la chaîne qui s’allonge.</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-ch="1" data-chname="Le hachage">
+  <h2 class="title">Le chaînage : une liste par case</h2>
+  <div class="obj">
+    <div class="panel"><span class="tag">Objectif</span><div>Ranger et retrouver des clés quand plusieurs tombent dans la même case.</div></div>
+    <div class="panel"><span class="tag">À observer</span><div>La <b>case ciblée</b> (en bleu) et la <b>chaîne</b> qui grandit. Une recherche ne regarde que <b>la case de la clé</b>.</div></div>
+    <div class="panel"><span class="tag">À essayer</span><div>Insérez les six clés, puis cherchez 12 (le plus ancien), puis 21 (absent). Combien de clés regarde-t-on ?</div></div>
+  </div>
+  <div id="sim-hc" class="step gate"></div>
+</section>
+
+<section class="slide" data-ch="1" data-chname="Le hachage">
+  <h2 class="title">Le chaînage : le cadre formel</h2>
+  <div class="split even">
+    <div class="col" style="gap:20px">
+      <div class="txt step" data-g="1">Chaque case <i>T</i>[<i>i</i>] contient la <b>liste</b> de toutes les clés <i>k</i> telles que <i>h</i>(<i>k</i>) = <i>i</i>. Insérer en <b>tête</b> de liste ne coûte qu’une opération.</div>
+      <div class="callout step" data-g="2">Une recherche coûte <b>1 + la longueur de la chaîne</b> parcourue : tout dépend de la longueur des chaînes.</div>
+      <div class="callout bad step" data-g="4">Pire cas : si <b>toutes</b> les clés ont la même adresse, la table devient <b>une seule liste</b> : Θ(<i>n</i>).</div>
+    </div>
+    <div class="def formal step" data-g="3" data-t="Cadre formel"><div class="lead"><b>Hypothèse de hachage uniforme</b> : chaque clé tombe dans chaque case avec la même probabilité.</div><div class="eqrow"><span class="eql">Probabilité d’une case</span><div class="eq sm">Pr[ <i>h</i>(<i>k</i>) <span class="rel">=</span> <i>i</i> ] <span class="rel">=</span> <span class="frac"><span>1</span><span><i>m</i></span></span></div></div><div class="eqrow"><span class="eql">Longueur moyenne d’une chaîne</span><div class="eq sm"><span class="frac"><span><i>n</i></span><span><i>m</i></span></span> <span class="rel">=</span> <i>α</i></div></div><div class="eqrow"><span class="eql">Coût moyen d’une recherche</span><div class="eq sm">Θ( 1 + <i>α</i> )<span class="gap"></span><span style="font-size:.6em;color:var(--muted)">insertion : </span>Θ(1)</div></div><div class="where"><span class="wl">où</span><div class="legend"><span class="sym"><i>n</i></span><span>le nombre de clés rangées</span><span class="sym"><i>m</i></span><span>le nombre de cases</span><span class="sym"><i>α</i></span><span>le facteur de charge. Si m est proportionnel à n, alors α reste une constante et tout coûte Θ(1) en moyenne.</span></div></div></div>
+  </div>
+</section>
+
+<section class="slide" data-ch="1" data-chname="Le hachage">
+  <h2 class="title">Le chaînage en C : la cellule et la table</h2>
+  <div class="split cw">
+    <pre class="code free" style="font-size:25px;line-height:1.55">#define M 7
+
+typedef struct Cell {
+    int cle;
+    struct Cell *suivant;
+} Cell;
+
+Cell *table[M];       // M listes
+for (int i = 0; i &lt; M; i++)
+    table[i] = NULL;  // toutes vides</pre>
+    <div class="col" style="gap:18px">
+      <div class="txt step" data-g="1">Une <b>cellule</b> est exactement le nœud de liste de la séance 2 : une clé et un pointeur vers la suivante.</div>
+      <div class="txt step" data-g="2">La <b>table</b> est un tableau de <b>M pointeurs</b>. Chaque pointeur désigne la <b>tête</b> d’une liste, ou NULL si elle est vide.</div>
+      <div class="callout step" data-g="3">Rien de nouveau en C : seule l’idée d’utiliser <span class="mono">cle % M</span> comme indice est nouvelle.</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-ch="1" data-chname="Le hachage">
+  <h2 class="title">Le chaînage en C, pas à pas</h2>
+  <div class="obj">
+    <div class="panel"><span class="tag">Objectif</span><div>Suivre le code d’insertion et de recherche sur la table.</div></div>
+    <div class="panel"><span class="tag">À observer</span><div>La ligne en cours, la <b>variable i</b> et la chaîne qui se modifie. <span class="mono">M</span> n’est pas un paramètre : c’est la <b>constante</b> définie en haut avec <span class="mono">#define</span>. En recherche, la boucle <span class="mono">while</span> descend la chaîne.</div></div>
+    <div class="panel"><span class="tag">À essayer</span><div>Insérez les six clés, puis cherchez 12. Quelle ligne rend la recherche d’une clé absente si courte ?</div></div>
+  </div>
+  <div id="sim-hc-c" class="step gate"></div>
+</section>
+
+<section class="slide" data-ch="1" data-chname="Le hachage">
+  <h2 class="title">Le sondage linéaire : l’idée</h2>
+  <div class="split even">
+    <div class="col" style="gap:18px">
+      <div class="panel step" data-g="1"><b>Une seule clé par case.</b> Pas de liste, pas de pointeur : juste un tableau.</div>
+      <div class="panel step" data-g="2"><b>Si la case visée est occupée</b>, on essaie la <b>case suivante</b>, puis la suivante, jusqu’à en trouver une libre. Après la dernière case, on revient à la case 0.</div>
+      <div class="panel step" data-g="3"><b>Chercher</b> : on suit le même chemin. On s’arrête sur la clé, ou sur une <b>case vide</b> : cela prouve que la clé est absente.</div>
+    </div>
+    <div class="col" style="gap:14px;align-items:flex-start">
+      <div class="small step" data-g="4">La case 5 contient déjà 12. On range 19 (adresse 5) :</div>
+      <div id="st-op-idea1" class="step" data-g="4"></div>
+      <div id="st-op-idea2" class="step" data-g="5"></div>
+      <div class="callout step" data-g="6">Dans la démonstration, regardez le <b>repère i</b> avancer, et les <b>paquets</b> de cases occupées qui se forment.</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-ch="1" data-chname="Le hachage">
+  <h2 class="title">Le sondage linéaire : essayer la case suivante</h2>
+  <div class="obj">
+    <div class="panel"><span class="tag">Objectif</span><div>Ranger des clés quand chaque case ne peut en contenir qu’<b>une</b>.</div></div>
+    <div class="panel"><span class="tag">À observer</span><div>Quand une case est occupée, le repère avance d’<b>une case</b>, en revenant à 0 après la dernière. Les clés forment des <b>paquets</b>.</div></div>
+    <div class="panel"><span class="tag">À essayer</span><div>Insérez les six clés. Cherchez 33, puis 21 (absent) : comptez les cases lues.</div></div>
+  </div>
+  <div id="sim-ho" class="step gate"></div>
+</section>
+
+<section class="slide" data-ch="1" data-chname="Le hachage">
+  <h2 class="title">Le sondage linéaire : le cadre formel</h2>
+  <div class="split even">
+    <div class="col" style="gap:20px">
+      <div class="txt step" data-g="1">Pour une clé <i>k</i>, on essaie les cases dans l’ordre : <b>h(k)</b>, puis la suivante, et ainsi de suite, en bouclant à la fin du tableau.</div>
+      <div class="callout step" data-g="2"><b>Insérer</b> : on s’arrête à la première case libre. <b>Chercher</b> : on s’arrête sur la clé, ou sur une <b>case vide</b>, ce qui prouve son absence.</div>
+      <div class="callout bad step" data-g="4">Il faut <b>n &lt; m</b> : une table pleine ferait boucler la recherche. En pratique on garde <b>α &lt; 0,7</b>.</div>
+    </div>
+    <div class="def formal step" data-g="3" data-t="Cadre formel"><div class="lead">On essaie les cases dans cet ordre :</div><div class="eqrow"><span class="eql">Suite de sondage</span><div class="eq sm"><i>s</i>(<i>k</i>, <i>j</i>) <span class="rel">=</span> ( <i>h</i>(<i>k</i>) + <i>j</i> ) mod <i>m</i></div></div><div class="eqrow"><span class="eql">Recherche réussie, en moyenne</span><div class="eq sm"><span class="rel">≈</span> <span class="frac"><span>1</span><span>2</span></span> ( 1 + <span class="frac"><span>1</span><span>1 − <i>α</i></span></span> )</div></div><div class="eqrow"><span class="eql">Recherche ratée, en moyenne</span><div class="eq sm"><span class="rel">≈</span> <span class="frac"><span>1</span><span>2</span></span> ( 1 + <span class="frac"><span>1</span><span>(1 − <i>α</i>)²</span></span> )</div></div><div class="where"><span class="wl">où</span><div class="legend"><span class="sym"><i>j</i></span><span>le numéro de l’essai : j = 0, 1, 2, … ; s(k, 0) = h(k) est la case de départ</span><span class="sym"><i>α</i></span><span>le facteur de charge, strictement inférieur à 1 : les coûts explosent quand α s’approche de 1</span></div></div></div>
+  </div>
+</section>
+
+<section class="slide" data-ch="1" data-chname="Le hachage">
+  <h2 class="title">Supprimer en sondage linéaire : le piège</h2>
+  <div class="split even">
+    <div class="col" style="gap:20px">
+      <div class="txt step" data-g="1">On a rangé 7, 14 et 21 : tous ont l’adresse 0 (multiples de 7), ils occupent donc les cases 0, 1 et 2.</div>
+      <div id="st-del1" class="step" data-g="1"></div>
+      <div class="txt step" data-g="2">Si on <b>vide</b> la case de 14 pour le supprimer…</div>
+      <div id="st-del2" class="step" data-g="2"></div>
+      <div class="callout bad step" data-g="3">Chercher 21 s’arrête à la case 1, <b>vide</b> : on conclut « absent » à tort.</div>
+    </div>
+    <div class="col" style="gap:20px">
+      <div class="callout good step" data-g="4"><b>Solution</b> : ne pas vider la case, mais y poser une <b>pierre tombale †</b> (« supprimé »). La recherche <b>continue</b> au-delà ; l’insertion peut la <b>réutiliser</b>.</div>
+      <div id="st-del3" class="step" data-g="4"></div>
+      <div class="keep step" data-g="5">Un des avantages du <b>chaînage</b> : supprimer y est trivial (on retire un élément d’une liste).</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-ch="1" data-chname="Le hachage">
+  <h2 class="title">Le sondage linéaire en C : un simple tableau</h2>
+  <div class="split cw">
+    <pre class="code free" style="font-size:25px;line-height:1.55">#define M 7
+#define VIDE -1
+
+int t[M];
+for (int i = 0; i &lt; M; i++)
+    t[i] = VIDE;   // toutes les cases libres</pre>
+    <div class="col" style="gap:18px">
+      <div class="txt step" data-g="1">La table est un <b>tableau d’entiers</b>. La valeur spéciale <span class="mono">VIDE</span> (ici −1) marque une case libre : c’est elle qui <b>arrête</b> les recherches.</div>
+      <div class="callout step" data-g="2">Pas de pointeurs ni de <span class="mono">malloc</span> : tout tient dans un tableau. Le revers : la table ne peut pas contenir plus de <b>M</b> clés.</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-ch="1" data-chname="Le hachage">
+  <h2 class="title">Le sondage linéaire en C, pas à pas</h2>
+  <div class="obj">
+    <div class="panel"><span class="tag">Objectif</span><div>Suivre l’insertion et la recherche dans le tableau.</div></div>
+    <div class="panel"><span class="tag">À observer</span><div>La variable <b>i</b> qui avance et revient à 0, et la condition <span class="mono">t[i] != VIDE</span> qui décide de continuer. <span class="mono">M</span> et <span class="mono">VIDE</span> sont des <b>constantes</b> définies en haut, pas des paramètres.</div></div>
+    <div class="panel"><span class="tag">À essayer</span><div>Insérez les six clés. Cherchez 21 : à quelle ligne la boucle s’arrête-t-elle, et pourquoi ?</div></div>
+  </div>
+  <div id="sim-ho-c" class="step gate"></div>
+</section>
+
+<section class="slide" data-ch="1" data-chname="Le hachage">
+  <h2 class="title">Mesurer le coût : ce que nous allons comparer</h2>
+  <div class="grid3">
+    <div class="panel col step" data-g="1"><span class="tag">Ce qu’on mesure</span><h3>Des cases lues</h3><div>Le coût d’une recherche est le <b>nombre de cases lues</b> avant d’obtenir la réponse. Moins il y en a, mieux c’est.</div></div>
+    <div class="panel col step" data-g="2"><span class="tag">Ce qu’on fait varier</span><h3>Le facteur de charge α</h3><div>On remplit la table de plus en plus : α = n / m passe de 0,10 (presque vide) à 0,95 (presque pleine).</div></div>
+    <div class="panel col step" data-g="3"><span class="tag">Ce qu’on compare</span><h3>Chaînage et sondage</h3><div>Deux recherches : d’une clé <b>présente</b>, et d’une clé <b>absente</b>. Les clés sont tirées au hasard.</div></div>
+  </div>
+  <div class="callout step" data-g="4">Avant de regarder : à votre avis, quelle méthode souffre le plus quand la table se remplit ? Pourquoi ?</div>
+</section>
+
+<section class="slide" data-ch="1" data-chname="Le hachage">
+  <h2 class="title">Le coût dépend du facteur de charge</h2>
+  <div class="obj">
+    <div class="panel"><span class="tag">Objectif</span><div>Mesurer le nombre moyen de cases lues selon le remplissage de la table.</div></div>
+    <div class="panel"><span class="tag">À observer</span><div>Le <b>chaînage</b> croît doucement, le <b>sondage linéaire</b> explose quand α se rapproche de 1.</div></div>
+    <div class="panel"><span class="tag">À essayer</span><div>Déplacez le curseur de 0,10 à 0,95. À partir de quelle valeur le sondage devient-il coûteux ?</div></div>
+  </div>
+  <div id="sim-hl" class="step gate"></div>
+</section>
+
+<section class="slide" data-ch="1" data-chname="Le hachage">
+  <h2 class="title">Redimensionner la table</h2>
+  <div class="split even">
+    <div class="col" style="gap:22px">
+      <div class="txt step" data-g="1">Quand α dépasse un <b>seuil</b> (par exemple 0,7), les coûts augmentent. On <b>agrandit</b> la table.</div>
+      <div class="panel step" data-g="2"><b>Comment ?</b> On crée une table de <b>2m</b> cases, puis on <b>réinsère toutes les clés</b>. Attention : <b>h change</b> (le reste se calcule avec le nouveau m), les clés ne tombent plus dans les mêmes cases.</div>
+      <div class="callout step" data-g="3">Coût d’un redimensionnement : <b>Θ(n)</b>. Mais il est <b>rare</b> : en moyenne, chaque insertion reste en <b>Θ(1)</b>.</div>
+    </div>
+    <div class="def formal step" data-g="4" data-t="Cadre formel"><div class="lead">On double la table à chaque dépassement du seuil. Pour n insertions, les réinsertions coûtent :</div><div class="eqrow"><span class="eql">Coût des réinsertions</span><div class="eq sm"><span class="frac"><span><i>n</i></span><span>2</span></span> + <span class="frac"><span><i>n</i></span><span>4</span></span> + <span class="frac"><span><i>n</i></span><span>8</span></span> + … <span class="rel">=</span> <span class="bigop"><span class="lim">∞</span><span class="sg">∑</span><span class="lim"><i>i</i> = 1</span></span> <span class="frac"><span><i>n</i></span><span>2<sup><i>i</i></sup></span></span> <span class="rel">=</span> <i>n</i></div></div><div class="eqrow"><span class="eql">Coût total</span><div class="eq sm"><i>n</i> insertions + <i>n</i> réinsertions <span class="rel">=</span> Θ(<i>n</i>)</div></div><div class="eqrow"><span class="eql">Coût amorti par insertion</span><div class="eq sm"><span class="frac"><span>Θ(<i>n</i>)</span><span><i>n</i></span></span> <span class="rel">=</span> Θ(1)</div></div><div class="where"><span class="wl">où</span><div class="legend"><span class="sym"><i>n</i></span><span>le nombre d’insertions effectuées</span><span class="sym"><i>i</i></span><span>le rang du redimensionnement en partant du dernier : n / 2 clés au dernier, n / 4 à l’avant-dernier, etc.</span></div></div></div>
+  </div>
+</section>
+
+<section class="slide" data-ch="1" data-chname="Le hachage">
+  <h2 class="title">À vous de jouer avec une table de hachage</h2>
+  <div class="obj">
+    <div class="panel"><span class="tag">Objectif</span><div>Manipuler une table de 7 cases, avec les deux méthodes.</div></div>
+    <div class="panel"><span class="tag">À observer</span><div>Les <b>collisions</b> : en chaînage la chaîne s’allonge, en sondage la clé glisse vers la droite. Le facteur de charge α en bas.</div></div>
+    <div class="panel"><span class="tag">À essayer</span><div>Insérez 12, 19, 33. Supprimez 19 en sondage : que devient la case ?</div></div>
+  </div>
+  <div id="sim-hp" class="step gate"></div>
+</section>
+
+<section class="slide" data-ch="1" data-chname="Le hachage">
+  <h2 class="title">Quelle structure pour quel besoin ?</h2>
+  <table class="tbl" style="font-size:27px">
+    <tr class="step" data-g="1"><th>Structure</th><th>Chercher</th><th>Insérer</th><th>Minimum</th><th>Parcours trié</th></tr>
+    <tr class="step" data-g="1"><td><b>Liste chaînée</b></td><td class="mono">Θ(n)</td><td class="mono">Θ(1)</td><td class="mono">Θ(n)</td><td class="mono">tri nécessaire</td></tr>
+    <tr class="step" data-g="2"><td><b>Tableau trié</b></td><td class="mono">Θ(log n)</td><td class="mono">Θ(n)</td><td class="mono">Θ(1)</td><td class="mono">Θ(n)</td></tr>
+    <tr class="step" data-g="2"><td><b>ABR équilibré</b></td><td class="mono">Θ(log n)</td><td class="mono">Θ(log n)</td><td class="mono">Θ(log n)</td><td class="mono">Θ(n)</td></tr>
+    <tr class="step" data-g="3"><td><b>Tas</b></td><td class="mono">Θ(n)</td><td class="mono">Θ(log n)</td><td class="mono">Θ(1)</td><td class="mono">tri nécessaire</td></tr>
+    <tr class="step" data-g="3"><td><b>Table de hachage</b></td><td class="mono">Θ(1) moy.</td><td class="mono">Θ(1) moy.</td><td class="mono">Θ(n)</td><td class="mono">impossible</td></tr>
+  </table>
+  <div class="keep step" data-g="4">Le hachage <b>gagne</b> pour chercher, mais <b>perd l’ordre</b> : il ne sait ni donner le minimum, ni lister les clés triées, ni trouver la clé « la plus proche ». Chaque besoin a sa structure.</div>
+</section>
+
+<section class="slide" data-ch="1" data-chname="Le hachage">
+  <h2 class="title">Où trouve-t-on des tables de hachage ?</h2>
+  <div class="grid3">
+    <div class="panel col step" data-g="1"><span class="tag">Langages</span><h3>Dictionnaires</h3><div>Le <span class="mono">dict</span> de Python, la <span class="mono">HashMap</span> de Java, <span class="mono">unordered_map</span> en C++ : des tables de hachage.</div></div>
+    <div class="panel col step" data-g="2"><span class="tag">Systèmes</span><h3>Caches et index</h3><div>Navigateur, DNS, base de données : retrouver très vite une réponse déjà calculée à partir de sa clé.</div></div>
+    <div class="panel col step" data-g="3"><span class="tag">Traitement de données</span><h3>Compter, dédoublonner</h3><div>Compter les mots d’un texte, détecter les <b>doublons</b> d’une liste en un seul passage.</div></div>
+  </div>
+  <div class="callout step" data-g="4">Dans votre projet fil rouge, vous utiliserez une table de hachage pour retrouver <b>instantanément</b> une donnée à partir de sa clé.</div>
+  <aside class="notes">Ne pas confondre avec le hachage cryptographique (SHA-256, mots de passe) : mêmes mots, objectif différent (irréversibilité).</aside>
+</section>
+
+<section class="slide" data-ch="1" data-chname="Le hachage">
+  <h2 class="title">Un vrai problème : compter les mots d’un texte</h2>
+  <div class="split even">
+    <div class="col" style="gap:20px">
+      <div class="panel step" data-g="1"><b>Le contexte.</b> Un moteur de recherche lit des millions de pages. Pour classer les résultats, il doit savoir <b>combien de fois chaque mot</b> apparaît dans chaque page.</div>
+      <div class="panel step" data-g="2"><b>Sans table de hachage.</b> On garde une liste de couples (mot, compteur). Pour chaque mot lu, il faut <b>parcourir la liste</b> jusqu’à le trouver : pour un million de mots et 50 000 mots différents, des <b>milliards</b> de comparaisons.</div>
+      <div class="panel step" data-g="3"><b>Avec une table de hachage.</b> Chaque mot est haché, on va <b>directement à sa case</b>, on augmente son compteur. Une opération par mot, en moyenne.</div>
+    </div>
+    <div class="col" style="gap:20px">
+      <div class="callout step" data-g="4">Dans la démonstration : un petit texte de 12 mots. Regardez le mot lu <b>glisser vers sa case</b>, les <b>collisions</b>, les compteurs, et le <b>nombre de comparaisons</b> comparé à celui d’une liste simple.</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-ch="1" data-chname="Le hachage">
+  <h2 class="title">Cas réel : compter les mots avec une table de hachage</h2>
+  <div id="sim-wc"></div>
+</section>
+
+<section class="slide" data-ch="1" data-chname="Le hachage">
+  <h2 class="title">Question 1</h2>
+  <div id="q1" style="max-width:1560px"></div>
+</section>
+
+<section class="slide" data-ch="1" data-chname="Le hachage">
+  <h2 class="title">Question 2</h2>
+  <div id="q2" style="max-width:1560px"></div>
+</section>
+
+<section class="slide" data-ch="1" data-chname="Le hachage">
+  <h2 class="title">Question 3</h2>
+  <div id="q3" style="max-width:1560px"></div>
+</section>
+
+<section class="slide divider">
+  <div class="plate"><img src="../assets/inpt-logo.png" alt="INPT"></div>
+  <div class="big">2</div>
+  <div class="eyebrow">Chapitre 2</div>
+  <h2>Diviser pour régner</h2>
+  <div class="q">Comment résoudre un <b>gros problème</b> en le coupant en morceaux plus petits, puis en recollant les réponses ?</div>
+</section>
+
+<section class="slide" data-ch="2" data-chname="Diviser pour régner">
+  <h2 class="title">Rappel : une stratégie en trois temps</h2>
+  <div class="grid3">
+    <div class="panel col step" data-g="1"><span class="tag">① Diviser</span><h3>Couper le problème</h3><div>On découpe le problème en <b>sous-problèmes plus petits</b>, de même nature.</div></div>
+    <div class="panel col step" data-g="2"><span class="tag">② Régner</span><h3>Résoudre</h3><div>On résout chaque sous-problème <b>par récursion</b>. Un problème minuscule est résolu directement : le cas de base.</div></div>
+    <div class="panel col step" data-g="3"><span class="tag">③ Combiner</span><h3>Recoller</h3><div>On <b>assemble</b> les réponses des sous-problèmes en la réponse complète.</div></div>
+  </div>
+  <div class="callout step" data-g="4">Cette stratégie sert bien au-delà du tri. Nous la voyons d’abord en général, puis sur <b>deux tris</b> (avec le code en C), et enfin sur un <b>cas réel</b>.</div>
+</section>
+
+<section class="slide" data-ch="2" data-chname="Diviser pour régner">
+  <h2 class="title">Une stratégie, beaucoup de problèmes</h2>
+  <p class="sub">Trier est l’exemple le plus connu, <b>pas le seul</b>. Même idée partout : couper, résoudre les morceaux, recoller.</p>
+  <table class="tbl" style="font-size:24px">
+    <tr class="step" data-g="1"><th>Problème</th><th>On coupe…</th><th>On recolle…</th><th>Coût</th></tr>
+    <tr class="step" data-g="1"><td><b>Chercher dans un tableau trié</b></td><td>en gardant une seule moitié</td><td>rien à recoller</td><td class="mono">Θ(log n)</td></tr>
+    <tr class="step" data-g="2"><td><b>Total ou maximum</b> de n valeurs</td><td>en deux moitiés</td><td>on additionne, ou on prend le plus grand</td><td class="mono">Θ(n)</td></tr>
+    <tr class="step" data-g="2"><td><b>Puissance</b> x<sup>n</sup></td><td>x<sup>n</sup> = (x<sup>n/2</sup>)²</td><td>un seul produit</td><td class="mono">Θ(log n)</td></tr>
+    <tr class="step" data-g="3"><td><b>Multiplier</b> deux très grands nombres</td><td>en 3 sous-produits de taille n/2</td><td>quelques additions</td><td class="mono">Θ(n<sup>1,58</sup>)</td></tr>
+    <tr class="step" data-g="3"><td><b>Deux points les plus proches</b> sur une carte</td><td>en deux zones</td><td>on regarde la frontière</td><td class="mono">Θ(n log n)</td></tr>
+    <tr class="step" data-g="4"><td><b>Analyser de gros volumes</b> de données</td><td>entre des machines</td><td>on fusionne les résultats partiels</td><td class="mono">log n étapes en parallèle</td></tr>
+  </table>
+  <div class="keep step" data-g="5">Aujourd’hui : <b>deux tris</b> (tri fusion, tri rapide) pour apprendre le code, puis un <b>cas réel</b> qui n’est pas un tri.</div>
+</section>
+
+<section class="slide" data-ch="2" data-chname="Diviser pour régner">
+  <h2 class="title">Fusionner : l’idée</h2>
+  <div class="split even">
+    <div class="col" style="gap:18px">
+      <div class="panel step" data-g="1"><b>Deux paquets de cartes</b>, chacun déjà trié. On veut un seul paquet trié.</div>
+      <div class="panel step" data-g="2"><b>Astuce.</b> Le plus petit de tous est forcément la première carte d’un des deux paquets. On compare donc <b>seulement ces deux cartes</b> et on prend la plus petite.</div>
+      <div class="panel step" data-g="3">On <b>recommence</b> jusqu’à vider un paquet. Le reste de l’autre paquet est déjà trié : on le recopie.</div>
+    </div>
+    <div class="col" style="gap:14px;align-items:flex-start">
+      <div class="small step" data-g="4">Paquet de gauche et paquet de droite :</div>
+      <div id="st-fu1" class="step" data-g="4"></div>
+      <div class="small step" data-g="5">Résultat attendu :</div>
+      <div id="st-fu2" class="step" data-g="5"></div>
+      <div class="callout step" data-g="6">Dans la démonstration, on construit le résultat dans un <b>tableau de travail</b> : regardez les repères i, j et k.</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-ch="2" data-chname="Diviser pour régner">
+  <h2 class="title">Fusionner deux paquets triés</h2>
+  <div class="obj">
+    <div class="panel"><span class="tag">Objectif</span><div>Obtenir un paquet trié à partir de deux paquets <b>déjà triés</b>.</div></div>
+    <div class="panel"><span class="tag">À observer</span><div>On ne compare que les <b>deux premiers</b> éléments non utilisés. Le résultat se construit dans un <b>tableau de travail</b>.</div></div>
+    <div class="panel"><span class="tag">À essayer</span><div>Avancez en prédisant l’élément suivant. Combien de comparaisons pour 6 éléments ?</div></div>
+  </div>
+  <div id="sim-fus" class="step gate"></div>
+</section>
+
+<section class="slide" data-ch="2" data-chname="Diviser pour régner">
+  <h2 class="title">Le tri fusion : l’idée</h2>
+  <div class="grid3">
+    <div class="panel col step" data-g="1"><span class="tag">① Couper</span><h3>En deux moitiés</h3><div>On coupe le tableau au milieu, puis chaque moitié au milieu, et ainsi de suite jusqu’à des morceaux d’<b>un seul élément</b>.</div></div>
+    <div class="panel col step" data-g="2"><span class="tag">② Trier</span><h3>Un élément est trié</h3><div>Un morceau d’un seul élément est <b>déjà trié</b> : c’est le <b>cas de base</b> de la récursion. Rien à faire.</div></div>
+    <div class="panel col step" data-g="3"><span class="tag">③ Recoller</span><h3>Fusionner en remontant</h3><div>On fusionne les morceaux deux par deux, avec la fusion que l’on vient de voir, jusqu’à reconstituer le tableau entier, <b>trié</b>.</div></div>
+  </div>
+  <div class="callout step" data-g="4">Dans la démonstration, suivez les <b>appels en cours</b> : les morceaux deviennent de plus en plus petits, puis les fusions les recollent.</div>
+</section>
+
+<section class="slide" data-ch="2" data-chname="Diviser pour régner">
+  <h2 class="title">Le tri fusion en entier</h2>
+  <div class="obj">
+    <div class="panel"><span class="tag">Objectif</span><div>Trier un tableau en le coupant en deux, jusqu’à des morceaux d’un seul élément, puis en fusionnant.</div></div>
+    <div class="panel"><span class="tag">À observer</span><div>Les <b>appels en cours</b> (les morceaux en travail) et les cases vertes déjà triées. Un morceau d’un élément est trié d’office.</div></div>
+    <div class="panel"><span class="tag">À essayer</span><div>Repérez le moment de la première fusion : quels morceaux sont fusionnés ?</div></div>
+  </div>
+  <div id="sim-ms" class="step gate"></div>
+</section>
+
+<section class="slide" data-ch="2" data-chname="Diviser pour régner">
+  <h2 class="title">Le tri fusion : le cadre formel</h2>
+  <div class="split even">
+    <div class="col" style="gap:20px">
+      <div class="txt step" data-g="1">À chaque niveau de la récursion, toutes les fusions réunies lisent <b>chaque élément une fois</b> : au plus <b>n</b> comparaisons par niveau. Et on coupe en deux à chaque niveau : <b>log₂ n</b> niveaux.</div>
+      <div class="callout step" data-g="3"><b>Garanti</b> : le coût est Θ(n log n) quelle que soit la disposition des données. Le prix à payer : un <b>tableau de travail</b> de taille n, soit Θ(n) mémoire en plus.</div>
+    </div>
+    <div class="def formal step" data-g="2" data-t="Cadre formel"><div class="lead"><i>T</i>(<i>n</i>) est le nombre d’opérations pour trier <i>n</i> éléments.</div><div class="eqrow"><span class="eql">Récurrence</span><div class="eq sm"><i>T</i>(<i>n</i>) <span class="rel">=</span> 2 · <i>T</i>( <span class="frac"><span><i>n</i></span><span>2</span></span> ) + Θ(<i>n</i>)</div></div><div class="eqrow"><span class="eql">Cas de base</span><div class="eq sm"><i>T</i>(1) <span class="rel">=</span> Θ(1)</div></div><div class="eqrow"><span class="eql">Théorème maître</span><div class="eq sm"><i>a</i> = 2,<span class="gap"></span><i>b</i> = 2,<span class="gap"></span><i>d</i> = 1<span class="gap"></span><span class="rel">⟹</span><span class="gap"></span><i>a</i> = <i>b</i><sup><i>d</i></sup></div><div class="eq sm"><span class="rel">⟹</span> <i>T</i>(<i>n</i>) = Θ(<i>n</i> log <i>n</i>)</div></div><div class="where"><span class="wl">où</span><div class="legend"><span class="sym up">2 · <i>T</i>(<i>n</i>/2)</span><span>le coût des deux sous-problèmes de taille n / 2</span><span class="sym up">Θ(<i>n</i>)</span><span>le coût de la fusion, proportionnel à n</span><span class="sym"><i>a</i></span><span>le nombre de sous-problèmes (2)</span><span class="sym"><i>b</i></span><span>le facteur de réduction de la taille (2)</span><span class="sym"><i>d</i></span><span>l’exposant du coût de recollage n<sup>d</sup> (1)</span></div></div></div>
+  </div>
+</section>
+
+<section class="slide" data-ch="2" data-chname="Diviser pour régner">
+  <h2 class="title">La fusion en C, pas à pas</h2>
+  <div class="obj">
+    <div class="panel"><span class="tag">Objectif</span><div>Suivre le code de la fusion de deux moitiés triées d’un même tableau.</div></div>
+    <div class="panel"><span class="tag">À observer</span><div>Les trois repères <b>i</b> (moitié gauche), <b>j</b> (moitié droite) et <b>k</b> (tableau de travail), et la ligne du test <span class="mono">t[i] &lt;= t[j]</span>.</div></div>
+    <div class="panel"><span class="tag">À essayer</span><div>Repérez les deux boucles de fin : quand s’exécutent-elles ?</div></div>
+  </div>
+  <div id="sim-fus-c" class="step gate"></div>
+</section>
+
+<section class="slide" data-ch="2" data-chname="Diviser pour régner">
+  <h2 class="title">Le tri fusion en C, pas à pas</h2>
+  <div class="obj">
+    <div class="panel"><span class="tag">Objectif</span><div>Voir la fonction récursive couper, puis fusionner.</div></div>
+    <div class="panel"><span class="tag">À observer</span><div>La <b>pile d’appels</b> et les variables <b>g</b>, <b>m</b>, <b>d</b> de l’appel en cours. La fusion n’est lancée qu’<b>après</b> les deux appels récursifs.</div></div>
+    <div class="panel"><span class="tag">À essayer</span><div>Dans quel ordre les fusions ont-elles lieu : de gauche à droite, ou niveau par niveau ?</div></div>
+  </div>
+  <div id="sim-ms-c" class="step gate"></div>
+</section>
+
+<section class="slide" data-ch="2" data-chname="Diviser pour régner">
+  <h2 class="title">Utiliser le tri fusion</h2>
+  <div class="split cw">
+    <pre class="code free" style="font-size:25px;line-height:1.55">void trier(int t[], int n) {
+    int *tmp = malloc(n * sizeof(int));
+    if (tmp == NULL) return;
+    tri_fusion(t, tmp, 0, n - 1);
+    free(tmp);
+}</pre>
+    <div class="col" style="gap:18px">
+      <div class="txt step" data-g="1">Le tableau de travail est <b>alloué une seule fois</b> au départ, puis réutilisé par toutes les fusions.</div>
+      <div class="txt step" data-g="2">On pense à tester le <span class="mono">malloc</span>, et à le <b>libérer</b> à la fin, comme à la séance 2.</div>
+      <div class="callout step" data-g="3">Allouer un tableau à <b>chaque fusion</b> fonctionnerait, mais ferait des milliers de <span class="mono">malloc</span> inutiles.</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-ch="2" data-chname="Diviser pour régner">
+  <h2 class="title">Une autre façon de diviser : le pivot</h2>
+  <div class="grid3">
+    <div class="panel col step" data-g="1"><span class="tag">Idée</span><h3>Choisir un pivot</h3><div>Dans une file d’élèves à ranger par taille, on <b>en choisit un</b> : le pivot.</div></div>
+    <div class="panel col step" data-g="2"><span class="tag">Séparer</span><h3>Plus petits, plus grands</h3><div>Les <b>plus petits</b> vont à sa gauche, les <b>plus grands</b> à sa droite. Le pivot est alors à sa <b>place définitive</b>.</div></div>
+    <div class="panel col step" data-g="3"><span class="tag">Répéter</span><h3>Recommencer</h3><div>On répète sur la partie gauche et sur la partie droite, séparément. <b>Aucune fusion</b> à la fin.</div></div>
+  </div>
+  <div class="keep step" data-g="4">Tri fusion : on coupe <b>sans réfléchir</b> (au milieu), le travail est dans la <b>fusion</b>. Tri rapide : le travail est dans la <b>coupe</b>, la fin est gratuite.</div>
+</section>
+
+<section class="slide" data-ch="2" data-chname="Diviser pour régner">
+  <h2 class="title">Partitionner autour du pivot</h2>
+  <div class="obj">
+    <div class="panel"><span class="tag">Objectif</span><div>Ranger un tableau autour d’un pivot, en un seul parcours.</div></div>
+    <div class="panel"><span class="tag">À observer</span><div>La zone <b>verte</b> des éléments plus petits que le pivot (en orange) grandit. À la fin, le pivot prend sa place.</div></div>
+    <div class="panel"><span class="tag">À essayer</span><div>Avancez en vous demandant pour chaque élément : à gauche ou à droite ?</div></div>
+  </div>
+  <div id="sim-part" class="step gate"></div>
+</section>
+
+<section class="slide" data-ch="2" data-chname="Diviser pour régner">
+  <h2 class="title">Le tri rapide en entier</h2>
+  <div class="obj">
+    <div class="panel"><span class="tag">Objectif</span><div>Trier en partitionnant, puis en traitant séparément chaque côté.</div></div>
+    <div class="panel"><span class="tag">À observer</span><div>Chaque pivot trouve sa place <b>définitive</b> (vert). Les cases hors du morceau en travail sont estompées.</div></div>
+    <div class="panel"><span class="tag">À essayer</span><div>Comparez « Tableau quelconque » et « Déjà trié » : que remarquez-vous sur la pile d’appels ?</div></div>
+  </div>
+  <div id="sim-qs" class="step gate"></div>
+</section>
+
+<section class="slide" data-ch="2" data-chname="Diviser pour régner">
+  <h2 class="title">Le tri rapide : le cadre formel</h2>
+  <div class="split even">
+    <div class="col" style="gap:20px">
+      <div class="txt step" data-g="1">La partition coûte <b>n − 1</b> comparaisons, et coupe en deux parties de tailles <b>p</b> et <b>n − 1 − p</b>. Tout dépend de <b>p</b> : de la position finale du pivot.</div>
+      <div class="callout good step" data-g="2"><b>Meilleur cas</b> : le pivot tombe au milieu. On retrouve le tri fusion : <b>Θ(n log n)</b>.</div>
+      <div class="callout bad step" data-g="3"><b>Pire cas</b> : le pivot est le plus petit ou le plus grand. Un côté est vide : <b>Θ(n²)</b>, et la pile monte jusqu’à <b>n</b> appels.</div>
+    </div>
+    <div class="def formal step" data-g="4" data-t="Cadre formel"><div class="lead"><i>p</i> est la position finale du pivot : <i>p</i> éléments à sa gauche, <i>n</i> − 1 − <i>p</i> à sa droite.</div><div class="eqrow"><span class="eql">Récurrence, avec 0 ≤ p ≤ n − 1</span><div class="eq sm"><i>T</i>(<i>n</i>) <span class="rel">=</span> <i>T</i>(<i>p</i>) + <i>T</i>(<i>n</i> − 1 − <i>p</i>) + Θ(<i>n</i>)</div></div><div class="eqrow"><span class="eql">Meilleur cas, p = n / 2</span><div class="eq sm"><i>T</i>(<i>n</i>) <span class="rel">=</span> 2 · <i>T</i>( <span class="frac"><span><i>n</i></span><span>2</span></span> ) + Θ(<i>n</i>)</div><div class="eq sm"><span class="rel">=</span> Θ(<i>n</i> log <i>n</i>)</div></div><div class="eqrow"><span class="eql">Pire cas, p = 0</span><div class="eq sm"><i>T</i>(<i>n</i>) <span class="rel">=</span> <i>T</i>(<i>n</i> − 1) + Θ(<i>n</i>)</div><div class="eq sm"><span class="rel">=</span> Θ(<i>n</i>²)</div></div><div class="eqrow"><span class="eql">Cas moyen, pivot au hasard</span><div class="eq sm"><i>T</i>(<i>n</i>) <span class="rel">=</span> Θ(<i>n</i> log <i>n</i>)</div></div><div class="where"><span class="wl">où</span><div class="legend"><span class="sym up">Θ(<i>n</i>)</span><span>le coût de la partition, un seul parcours</span><span class="sym"><i>n</i></span><span>le nombre d’éléments à trier</span></div></div></div>
+  </div>
+</section>
+
+<section class="slide" data-ch="2" data-chname="Diviser pour régner">
+  <h2 class="title">Bien choisir le pivot</h2>
+  <table class="tbl" style="font-size:29px">
+    <tr class="step" data-g="1"><th>Stratégie</th><th>Idée</th><th>Risque</th></tr>
+    <tr class="step" data-g="1"><td><b>Dernier élément</b></td><td>Simple, c’est celui du cours</td><td>Tableau <b>déjà trié</b> : Θ(n²)</td></tr>
+    <tr class="step" data-g="2"><td><b>Élément du milieu</b></td><td>Échanger le milieu avec le dernier</td><td>Tableau déjà trié : excellent</td></tr>
+    <tr class="step" data-g="3"><td><b>Au hasard</b></td><td>Tirer l’indice du pivot au hasard</td><td>Pire cas <b>très improbable</b></td></tr>
+    <tr class="step" data-g="4"><td><b>Médiane de trois</b></td><td>Médiane de premier, milieu, dernier</td><td>Évite les cas les plus fréquents</td></tr>
+  </table>
+  <div class="keep step" data-g="5">Le pire cas existe toujours, mais avec un pivot <b>bien choisi</b> il devient rarissime. C’est pourquoi le tri rapide est souvent le plus rapide <b>en pratique</b>.</div>
+</section>
+
+<section class="slide" data-ch="2" data-chname="Diviser pour régner">
+  <h2 class="title">La partition en C, pas à pas</h2>
+  <div class="obj">
+    <div class="panel"><span class="tag">Objectif</span><div>Suivre le code qui rassemble les petits éléments à gauche.</div></div>
+    <div class="panel"><span class="tag">À observer</span><div>Les repères <b>i</b> (frontière de la zone verte) et <b>j</b> (élément examiné). L’échange <span class="mono">echanger(&amp;t[i], &amp;t[j])</span> (la fonction qui permute deux entiers, vue à la séance 3) n’a lieu que si <span class="mono">t[j] &lt; pivot</span>.</div></div>
+    <div class="panel"><span class="tag">À essayer</span><div>Combien de comparaisons pour 7 éléments ? Reliez-le à n − 1.</div></div>
+  </div>
+  <div id="sim-part-c" class="step gate"></div>
+</section>
+
+<section class="slide" data-ch="2" data-chname="Diviser pour régner">
+  <h2 class="title">Le tri rapide en C, pas à pas</h2>
+  <div class="obj">
+    <div class="panel"><span class="tag">Objectif</span><div>Voir la fonction récursive partitionner, puis se rappeler sur chaque côté.</div></div>
+    <div class="panel"><span class="tag">À observer</span><div>La <b>pile d’appels</b> et la variable <b>p</b>, position définitive du pivot. Il n’y a <b>aucune fusion</b> : au retour des appels, le tableau est trié.</div></div>
+    <div class="panel"><span class="tag">À essayer</span><div>Sur « Déjà trié », jusqu’où monte la pile d’appels ?</div></div>
+  </div>
+  <div id="sim-qs-c" class="step gate"></div>
+</section>
+
+<section class="slide" data-ch="2" data-chname="Diviser pour régner">
+  <h2 class="title">Comparer les tris : le protocole</h2>
+  <div class="grid3">
+    <div class="panel col step" data-g="1"><span class="tag">Ce qu’on compte</span><h3>Des comparaisons</h3><div>On compte, dans chaque algorithme, le nombre de comparaisons entre deux éléments : c’est le coût que nous avons étudié.</div></div>
+    <div class="panel col step" data-g="2"><span class="tag">Les concurrents</span><h3>Cinq tris</h3><div>Insertion, tas, fusion, rapide avec pivot <b>dernier</b>, rapide avec pivot <b>au milieu</b>.</div></div>
+    <div class="panel col step" data-g="3"><span class="tag">Les données</span><h3>Trois dispositions</h3><div>Ordre <b>quelconque</b>, <b>déjà trié</b>, <b>trié à l’envers</b>. Et on fait varier n de 8 à 512.</div></div>
+  </div>
+  <div class="callout step" data-g="4">Prédisez avant de regarder : sur un tableau <b>déjà trié</b>, lequel des cinq tris sera le plus rapide, et lequel s’effondrera ?</div>
+</section>
+
+<section class="slide" data-ch="2" data-chname="Diviser pour régner">
+  <h2 class="title">Fusion ou rapide ? Mesurons</h2>
+  <div class="obj">
+    <div class="panel"><span class="tag">Objectif</span><div>Comparer le nombre de comparaisons de cinq tris sur de vraies données.</div></div>
+    <div class="panel"><span class="tag">À observer</span><div>Les tris en <b>vert</b> restent proches de n log n, ceux en <b>rouge</b> s’approchent de n². Les données <b>déjà triées</b> changent tout.</div></div>
+    <div class="panel"><span class="tag">À essayer</span><div>Mettez « Déjà trié » avec n = 512 : quel tri devient le meilleur, lequel s’effondre ?</div></div>
+  </div>
+  <div id="sim-cmp" class="step gate"></div>
+</section>
+
+<section class="slide" data-ch="2" data-chname="Diviser pour régner">
+  <h2 class="title">Quel tri choisir ?</h2>
+  <table class="tbl" style="font-size:25px">
+    <tr class="step" data-g="1"><th>Tri</th><th>Meilleur</th><th>Moyen</th><th>Pire</th><th>Mémoire en plus</th><th>Stable</th></tr>
+    <tr class="step" data-g="1"><td><b>Insertion</b></td><td class="mono">Θ(n)</td><td class="mono">Θ(n²)</td><td class="mono">Θ(n²)</td><td class="mono">Θ(1)</td><td>oui</td></tr>
+    <tr class="step" data-g="2"><td><b>Tas</b></td><td class="mono">Θ(n log n)</td><td class="mono">Θ(n log n)</td><td class="mono">Θ(n log n)</td><td class="mono">Θ(1)</td><td>non</td></tr>
+    <tr class="step" data-g="3"><td><b>Fusion</b></td><td class="mono">Θ(n log n)</td><td class="mono">Θ(n log n)</td><td class="mono">Θ(n log n)</td><td class="mono">Θ(n)</td><td>oui</td></tr>
+    <tr class="step" data-g="4"><td><b>Rapide</b></td><td class="mono">Θ(n log n)</td><td class="mono">Θ(n log n)</td><td class="mono">Θ(n²)</td><td class="mono">Θ(log n) pile</td><td>non</td></tr>
+  </table>
+  <div class="grid2" style="gap:30px;flex:none">
+    <div class="callout step" data-g="5" style="font-size:26px"><b>Stable</b> : deux éléments égaux restent dans leur ordre d’origine (utile pour trier par plusieurs critères).</div>
+    <div class="callout step" data-g="6" style="font-size:26px">En pratique : <span class="mono">qsort</span> de C est un tri rapide, Python et Java utilisent un mélange <b>fusion + insertion</b>.</div>
+  </div>
+</section>
+
+<section class="slide" data-ch="2" data-chname="Diviser pour régner">
+  <h2 class="title">Peut-on trier plus vite que n log n ?</h2>
+  <div class="split even">
+    <div class="col" style="gap:20px">
+      <div class="txt step" data-g="1">Un tri par <b>comparaisons</b> pose des questions « a &lt; b ? ». Chaque réponse oui/non fait choisir une branche : l’algorithme est donc un <b>arbre de décision</b>.</div>
+      <div class="txt step" data-g="2">Chaque <b>feuille</b> est un ordre final possible. Pour 3 éléments, il y en a <b>3 ! = 6</b> : l’arbre ci-contre en a six.</div>
+      <div class="callout step" data-g="3">Le pire cas est la <b>hauteur</b> de cet arbre. Il en faut assez pour avoir <b>n !</b> feuilles. C’est ce que vous avez appris à la séance 3.</div>
+    </div>
+    <div class="col" style="gap:12px">
+      <div id="st-dec" class="step" data-g="2"></div>
+      <div class="def formal step" data-g="4" data-t="Cadre formel"><div class="lead">Un arbre binaire de hauteur <i>h</i> a au plus 2<sup><i>h</i></sup> feuilles. Il en faut <i>n</i> !.</div><div class="eqrow"><span class="eql">Nombre de feuilles</span><div class="eq sm">2<sup><i>h</i></sup> <span class="rel">≥</span> <i>n</i> !<span class="gap"></span><span class="rel">⟹</span><span class="gap"></span><i>h</i> <span class="rel">≥</span> log₂( <i>n</i> ! )</div></div><div class="eqrow"><span class="eql">Croissance de log₂ ( n ! )</span><div class="eq sm">log₂( <i>n</i> ! ) <span class="rel">=</span> Θ( <i>n</i> log <i>n</i> )</div></div><div class="eqrow"><span class="eql">Conclusion</span><div class="eq sm">tout tri par comparaisons : Ω( <i>n</i> log <i>n</i> )</div></div><div class="where"><span class="wl">où</span><div class="legend"><span class="sym"><i>h</i></span><span>la hauteur de l’arbre, c’est-à-dire le pire cas</span><span class="sym"><i>n</i> !</span><span>le nombre d’ordres possibles : <i>n</i> × (<i>n</i> − 1) × … × 1</span></div></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-ch="2" data-chname="Diviser pour régner">
+  <h2 class="title">Un vrai problème : analyser les ventes d’une chaîne de magasins</h2>
+  <div class="split even">
+    <div class="col" style="gap:20px">
+      <div class="panel step" data-g="1"><b>Le contexte.</b> Une chaîne a 8 magasins, chacun avec son chiffre de ventes. La direction veut le <b>total</b>, ou la <b>meilleure vente</b>. Ce n’est pas un tri : c’est un <b>calcul sur un grand ensemble</b>.</div>
+      <div class="panel step" data-g="2"><b>Le problème d’échelle.</b> Avec 8 magasins, une machine lit 8 chiffres à la suite. Avec <b>un milliard de lignes de ventes</b>, une seule machine met des heures.</div>
+      <div class="panel step" data-g="3"><b>Diviser pour régner.</b> On répartit les données entre des machines, chacune calcule sa part, puis on <b>combine</b> les résultats partiels deux à deux. C’est le principe des outils de données massives comme Spark.</div>
+    </div>
+    <div class="col" style="gap:20px">
+      <div class="callout step" data-g="4">Dans la démonstration : suivez l’<b>arbre des groupes</b>. D’abord on coupe, ensuite on recolle avec une <b>addition</b> (total) ou un <b>maximum</b>. Remarquez le <b>nombre d’étapes</b>, qui ne grandit que comme log n.</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-ch="2" data-chname="Diviser pour régner">
+  <h2 class="title">Cas réel : diviser pour régner sur les ventes</h2>
+  <div id="sim-sales"></div>
+</section>
+
+<section class="slide" data-ch="2" data-chname="Diviser pour régner">
+  <h2 class="title">Question 4</h2>
+  <div id="q4" style="max-width:1560px"></div>
+</section>
+
+<section class="slide" data-ch="2" data-chname="Diviser pour régner">
+  <h2 class="title">Question 5</h2>
+  <div id="q5" style="max-width:1560px"></div>
+</section>
+
+<section class="slide" data-ch="2" data-chname="Diviser pour régner">
+  <h2 class="title">Question 6</h2>
+  <div id="q6" style="max-width:1560px"></div>
+</section>
+
+<section class="slide" data-ch="2" data-chname="Diviser pour régner">
+  <h2 class="title">Question 7</h2>
+  <div id="q7" style="max-width:1560px"></div>
+</section>
+
+<section class="slide" data-ch="2" data-chname="Diviser pour régner">
+  <h2 class="title">Question 8</h2>
+  <div id="q8" style="max-width:1560px"></div>
+</section>
+
+<section class="slide divider">
+  <div class="plate"><img src="../assets/inpt-logo.png" alt="INPT"></div>
+  <div class="big">3</div>
+  <div class="eyebrow">Projet</div>
+  <h2>Le projet fil rouge</h2>
+  <div class="q">Comment appliquer, sur un <b>vrai problème</b>, tout ce que nous apprenons au fil des séances ?</div>
+</section>
+
+<section class="slide" data-ch="3" data-chname="Projet fil rouge">
+  <h2 class="title">Un projet pour tout le cours</h2>
+  <div class="grid3">
+    <div class="panel col step" data-g="1"><span class="tag">Une problématique</span><h3>Un problème, pas un énoncé</h3><div>On ne vous donne <b>ni code, ni direction</b>. On vous décrit une situation et un problème. À vous de le <b>modéliser</b> et de choisir comment le résoudre.</div></div>
+    <div class="panel col step" data-g="2"><span class="tag">Un langage</span><h3>En Python</h3><div>Le projet se programme en <b>Python 3</b>, pas en C. Les TP restent en C ; le projet, lui, vous laisse vous concentrer sur la <b>modélisation</b>.</div></div>
+    <div class="panel col step" data-g="3"><span class="tag">Dix groupes</span><h3>Dix projets, un par groupe</h3><div>Des groupes d’environ <b>4 étudiants</b>. Chaque groupe reçoit, par <b>tirage au sort</b>, un projet <b>différent</b>. Les dix projets mobilisent pourtant les <b>mêmes outils</b>.</div></div>
+  </div>
+  <div class="keep step" data-g="4">Votre projet grandit au fil du cours : à chaque séance, un <b>nouvel élément</b> s’y ajoute.</div>
+</section>
+
+<section class="slide" data-ch="3" data-chname="Projet fil rouge">
+  <h2 class="title">Comment ça se passe</h2>
+  <div class="tl">
+    <div class="nd now step" data-g="1"><div class="dot">1</div><div class="panel"><h3>Séance 4 : le cadre</h3><div class="small">Formation des groupes, tirage au sort du projet de chacun</div></div></div>
+    <div class="nd step" data-g="2"><div class="dot">2</div><div class="panel"><h3>Séances 4 à 6 : un outil de plus</h3><div class="small">Chaque séance apporte un nouvel élément que vous intégrez à votre projet</div></div></div>
+    <div class="nd step" data-g="3"><div class="dot">3</div><div class="panel"><h3>Séance de soutenance</h3><div class="small">8 minutes de présentation, 3 minutes de questions, par groupe</div></div></div>
+  </div>
+  <div class="callout step" data-g="4">Les dix soutenances tiennent en <b>deux heures</b>. Le détail de chaque projet est dans l’onglet <b>Projets</b> de la page du cours.</div>
+</section>
+
+<section class="slide" data-ch="3" data-chname="Projet fil rouge">
+  <h2 class="title">Chaque séance ajoute un élément</h2>
+  <table class="tbl" style="font-size:27px">
+    <tr class="step" data-g="1"><th>Séance</th><th>Nouvel outil</th><th>Ce que vous aurez à décider dans votre projet</th></tr>
+    <tr class="step" data-g="1"><td><b>1</b></td><td>Complexité</td><td>Mesurer une solution naïve et dire quand elle ne suffit plus</td></tr>
+    <tr class="step" data-g="2"><td><b>2</b></td><td>Listes, piles, files</td><td>Respecter un ordre d’arrivée, revenir en arrière</td></tr>
+    <tr class="step" data-g="2"><td><b>3</b></td><td>Arbres, tas</td><td>Retrouver dans l’ordre, servir toujours le plus prioritaire</td></tr>
+    <tr class="step" data-g="3"><td><b>4</b></td><td>Hachage, tris</td><td>Accéder directement à une donnée, classer de grands ensembles</td></tr>
+    <tr class="step" data-g="4"><td><b>5</b></td><td>Glouton, programmation dynamique</td><td>Choisir au mieux avec des ressources limitées</td></tr>
+    <tr class="step" data-g="4"><td><b>6</b></td><td>Graphes</td><td>Représenter un réseau, trouver un meilleur chemin</td></tr>
+  </table>
+</section>
+
+<section class="slide" data-ch="3" data-chname="Projet fil rouge">
+  <h2 class="title">Une problématique, pas un mode d’emploi</h2>
+  <div class="split even">
+    <div class="col" style="gap:20px">
+      <div class="panel step" data-g="1"><span class="tag">Exemple d’énoncé</span><div style="margin-top:8px">« Un cinéma veut retrouver <b>instantanément</b> les réservations d’un client, et servir toujours en premier les réservations les plus anciennes. Votre solution doit s’appuyer sur un <b>arbre binaire de recherche</b>. »</div></div>
+      <div class="callout step" data-g="2">On vous impose <b>la structure</b>. On ne vous dit <b>pas comment</b> l’utiliser.</div>
+    </div>
+    <div class="panel navy col step" data-g="3" style="gap:14px">
+      <span class="tag" style="color:var(--cover-accent)">À vous de décider</span>
+      <ul class="lst sm" style="color:#E6F0FA"><li>Que range-t-on dans l’arbre ? Quelle est la <b>clé</b> ?</li><li>Que se passe-t-il si les clés arrivent <b>déjà triées</b> ?</li><li>Combien coûte une recherche, une insertion ?</li><li>Comment le <b>prouver</b> par une mesure ?</li></ul>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-ch="3" data-chname="Projet fil rouge">
+  <h2 class="title">Les règles du jeu</h2>
+  <div class="grid3">
+    <div class="panel col step" data-g="1"><span class="tag">Vous implémentez</span><h3>Vos propres structures</h3><div>Liste, file, arbre, tas, table de hachage, tris : vous les <b>écrivez vous-mêmes</b>. Le <span class="mono">dict</span> ou <span class="mono">sorted</span> de Python ne servent qu’à <b>vérifier</b> vos résultats.</div></div>
+    <div class="panel col step" data-g="2"><span class="tag">Vous mesurez</span><h3>Théorie et chronomètre</h3><div>Pour chaque choix : un <b>coût en Θ(…)</b> et un <b>temps mesuré</b> sur des données de tailles croissantes. Les deux doivent s’accorder.</div></div>
+    <div class="panel col step" data-g="3"><span class="tag">Vous justifiez</span><h3>Pourquoi ce choix</h3><div>Pourquoi cette structure, pourquoi pas une autre, jusqu’où elle tient. C’est ce qui sera <b>évalué</b>, plus que la quantité de code.</div></div>
+  </div>
+  <div class="split" style="flex:none">
+    <div class="panel step" data-g="4"><span class="tag">À rendre</span><div style="margin-top:6px">Le <b>code Python</b> commenté et testé, un <b>rapport</b> d’environ 4 pages, une <b>soutenance</b> de 8 minutes.</div></div>
+    <div class="panel step" data-g="4"><span class="tag">Évalué sur</span><div style="margin-top:6px">Modélisation, choix de structures, complexité et mesures, qualité du programme, soutenance.</div></div>
+  </div>
+</section>
+
+<section class="slide" data-ch="3" data-chname="Projet fil rouge">
+  <h2 class="title">Maintenant : les groupes et le tirage au sort</h2>
+  <div class="grid3">
+    <div class="panel col step" data-g="1"><span class="tag">Étape 1</span><h3>Former les groupes</h3><div>Des groupes d’environ <b>4 étudiants</b>, dix au total. Donnez à votre enseignant les noms des membres de chaque groupe.</div></div>
+    <div class="panel col step" data-g="2"><span class="tag">Étape 2</span><h3>Tirage au sort</h3><div>Un projet par groupe, tiré <b>au hasard</b> parmi les dix. Il n’y a pas de choix possible : tous les projets sont d’un niveau comparable.</div></div>
+    <div class="panel col step" data-g="3"><span class="tag">Étape 3</span><h3>Lire votre projet</h3><div>Ouvrez l’onglet <b>Projets</b> de la page du cours : vous y trouvez votre problématique, vos défis et la composition de votre groupe.</div></div>
+  </div>
+  <div class="keep step" data-g="4">Premier réflexe : <b>modéliser</b> et <b>mesurer une solution naïve</b>. C’est le défi de la séance 1, déjà accessible.</div>
+</section>
+
+<section class="slide" data-ch="Bilan" data-chname="Bilan">
+  <h2 class="title">À retenir</h2>
+  <div class="col" style="gap:14px;flex:1;justify-content:center">
+    <div class="panel step" style="padding:13px 34px"><b>Hachage</b> : une fonction <b>h</b> transforme une clé en indice de tableau, en <b>Θ(1)</b> en moyenne. Les <b>collisions</b> sont inévitables : chaînage (une liste par case) ou sondage linéaire (case suivante).</div>
+    <div class="panel step" style="padding:13px 34px"><b>Facteur de charge</b> <b>α = n / m</b> : le coût moyen est <b>Θ(1 + α)</b> en chaînage et explose près de 1 en sondage. On redimensionne en doublant.</div>
+    <div class="panel step" style="padding:13px 34px"><b>Diviser pour régner</b> : couper, résoudre, recoller, une stratégie générale. <b>Tri fusion</b> : <b>Θ(n log n)</b> garanti, <b>Θ(n)</b> de mémoire en plus.</div>
+    <div class="panel step" style="padding:13px 34px"><b>Tri rapide</b> : partitionner autour d’un pivot, puis trier chaque côté. <b>Θ(n log n)</b> en moyenne, <b>Θ(n²)</b> si le pivot est mal choisi.</div>
+    <div class="panel step" style="padding:13px 34px"><b>Borne</b> : tout tri par comparaisons coûte <b>Ω(n log n)</b> ; fusion et tas sont optimaux.</div>
+    <div class="panel step" style="padding:13px 34px"><b>Projet fil rouge</b> : un problème par groupe (tirage au sort), en Python, un nouvel outil à chaque séance, soutenance de 8 minutes.</div>
+  </div>
+</section>
+
+<section class="slide" data-ch="Suite" data-chname="Suite">
+  <h2 class="title">TP, projet et prochaine séance</h2>
+  <div class="grid3">
+    <div class="panel col"><span class="tag">TP 4 · en C</span><h3>Hachage et tris</h3>
+      <ul class="lst sm"><li>Exercices de cours (papier)</li><li>Table de hachage à chaînage</li><li>Tri fusion et tri rapide</li><li>Mesurer et comparer</li></ul>
+      <div class="small" style="margin-top:auto">À remettre en fin de séance, avec la partie papier.</div></div>
+    <div class="panel col"><span class="tag">Projet fil rouge · en Python</span><h3>Votre projet</h3>
+      <ul class="lst sm"><li>Former les groupes</li><li>Tirage au sort des projets</li><li>Lire votre problématique, onglet Projets</li><li>Modéliser et mesurer une solution naïve</li></ul>
+      <div class="small" style="margin-top:auto">Les défis s’ajoutent séance après séance.</div></div>
+    <div class="panel navy col"><span class="tag" style="color:var(--cover-accent)">Séance 5</span><h3>Glouton et programmation dynamique</h3>
+      <ul class="lst sm" style="color:#E6F0FA"><li>Faire le meilleur choix local</li><li>Sous-problèmes qui se chevauchent</li><li>Mémoïsation et tabulation</li></ul>
+      <div class="small" style="margin-top:auto">Revoyez la récursivité : elle sert beaucoup.</div></div>
+  </div>
+  <div class="keep">Merci de votre attention. Des questions ?</div>
+</section>
+
+<div id="foot"><span><b>Yassine Ben-Aboud</b> · Séance 4 · Hachage et diviser pour régner</span></div>
+<div id="nav">
+  <button id="b-prev" aria-label="Précédent" title="Précédent">◀</button>
+  <button id="b-next" aria-label="Suivant" title="Suivant">▶</button>
+  <button id="b-ov" aria-label="Aperçu" title="Aperçu (O)">▦</button>
+  <button id="b-theme" aria-label="Thème" title="Thème (T)">◐</button>
+  <button id="b-full" aria-label="Plein écran" title="Plein écran (F)">⛶</button>
+  <button id="b-help" aria-label="Aide" title="Aide (?)">?</button>
+  <span id="count"></span>
+</div>
+<div id="notes"></div>
+<div id="overview" class="ov"><h4>Plan de la séance</h4><div class="grid"></div></div>
+<div id="help" class="ov"><h4>Raccourcis</h4>
+  <table>
+    <tr><td><kbd>→</kbd> <kbd>Espace</kbd></td><td>Suivant (révèle d’abord les éléments cachés)</td></tr>
+    <tr><td><kbd>←</kbd></td><td>Précédent</td></tr>
+    <tr><td><kbd>O</kbd></td><td>Aperçu de toutes les diapositives</td></tr>
+    <tr><td><kbd>N</kbd></td><td>Notes de l’enseignant</td></tr>
+    <tr><td><kbd>T</kbd></td><td>Thème clair ou sombre</td></tr>
+    <tr><td><kbd>F</kbd></td><td>Plein écran</td></tr>
+    <tr><td><kbd>Échap</kbd></td><td>Fermer un panneau</td></tr>
+  </table>
+  <p class="small" style="margin-top:20px">Astuce : ajoutez <span class="mono">?all</span> à l’adresse pour tout afficher d’un coup.</p>
+</div>
+</div>
+</div>
+
+<script src="../assets/sim.js?v=1796309102284"></script>
+<script src="../assets/sim2.js?v=1796309102284"></script>
+<script src="../assets/sim3.js?v=1796309102284"></script>
+<script src="../assets/sim4.js?v=1796309102284"></script>
+<script src="../assets/sim4b.js?v=1796309102284"></script>
+<script src="../assets/sim4c.js?v=1796309102284"></script>
+<script>
+(function () {
+  var S3 = Sim3, S4 = Sim4, T = S3.T, h = Sim.h;
+  [].forEach.call(document.querySelectorAll('[data-pc]'), function (e) { e.innerHTML = Sim.pc(e.textContent); });
+  var INL = { B: 1, I: 1, EM: 1, STRONG: 1, BR: 1, SUB: 1, SUP: 1, A: 1 };
+  [].forEach.call(document.querySelectorAll('.panel.col'), function (p) {
+    var kids = [].slice.call(p.childNodes), run = [];
+    function flush() { if (!run.length) return; var d = document.createElement('div'); p.insertBefore(d, run[0]); run.forEach(function (n) { d.appendChild(n); }); run = []; }
+    kids.forEach(function (n) {
+      var inline = (n.nodeType === 3 && n.textContent.trim() !== '') || (n.nodeType === 1 && (INL[n.tagName] || (n.tagName === 'SPAN' && n.className.indexOf('kw') >= 0)));
+      if (inline) run.push(n); else flush();
+    });
+    flush();
+  });
+
+  /* Figures statiques */
+  S4.arr('#st-del1', { values: [7, 14, 21, '·', '·', '·', '·'], cls: { 0: 'cur', 1: 'cur', 2: 'cur' }, cw: 70 });
+  S4.arr('#st-del2', { values: [7, '·', 21, '·', '·', '·', '·'], cls: { 1: 'bad' }, ptrs: { i: 1 }, cw: 70 });
+  S4.arr('#st-del3', { values: [7, '†', 21, '·', '·', '·', '·'], cls: { 1: 'acc', 2: 'found' }, cw: 70 });
+  var NN = function (id, v, l, r) { return { id: id, v: v, l: l || null, r: r || null }; };
+  S3.staticTree('#st-dec', NN('r', 'a:b',
+    NN('x1', 'b:c', NN('abc', 'abc'), NN('x2', 'a:c', NN('acb', 'acb'), NN('cab', 'cab'))),
+    NN('y1', 'a:c', NN('bac', 'bac'), NN('y2', 'b:c', NN('bca', 'bca'), NN('cba', 'cba')))), { r: 36, scale: 1.0, minN: 6 });
+
+  /* Simulations */
+  S4.hashFn('#sim-hfn');
+  S4.hashBad('#sim-hbad');
+  S4.chain('#st-ch-idea', { table: [[], [], [], [], [], [33, 19, 12], []], cls: { 5: 'hl', '5:0': 'new' } });
+  S4.arr('#st-op-idea1', { values: ['·', '·', '·', '·', '·', 12, '·'], cls: { 5: 'bad' }, ptrs: { i: 5 }, cw: 66 });
+  S4.arr('#st-op-idea2', { values: ['·', '·', '·', '·', '·', 12, 19], cls: { 6: 'found' }, ptrs: { i: 6 }, cw: 66 });
+  S4.arr('#st-fu1', { values: [3, 7, 9, 2, 5, 8], cls: { 0: 'cur', 1: 'cur', 2: 'cur', 3: 'acc', 4: 'acc', 5: 'acc' }, cw: 66 });
+  S4.arr('#st-fu2', { values: [2, 3, 5, 7, 8, 9], cls: { 0: 'found', 1: 'found', 2: 'found', 3: 'found', 4: 'found', 5: 'found' }, cw: 66 });
+  S4.birthday('#sim-bday');
+  S4.hashChain('#sim-hc', { noCode: true });
+  S4.hashChain('#sim-hc-c');
+  S4.hashOpen('#sim-ho', { noCode: true });
+  S4.hashOpen('#sim-ho-c');
+  S4.hashLoad('#sim-hl');
+  S4.hashPlay('#sim-hp');
+  S4.mergeCode('#sim-fus', { noCode: true });
+  S4.mergeCode('#sim-fus-c');
+  S4.msort('#sim-ms', { noCode: true });
+  S4.msort('#sim-ms-c');
+  S4.partition('#sim-part', { noCode: true });
+  S4.partition('#sim-part-c');
+  S4.qsort('#sim-qs', { noCode: true });
+  S4.qsort('#sim-qs-c');
+  S4.sortCompare('#sim-cmp');
+  S4.wordCount('#sim-wc');
+  S4.salesTree('#sim-sales');
+
+
+  /* Questions */
+  Sim.quiz('#q1', { q: 'Une table de 100 cases doit ranger 101 clés. Que peut-on affirmer, quelle que soit la fonction de hachage ?', opts: ['Il y aura au moins une collision', 'Il n’y aura aucune collision', 'Il y aura exactement une collision', 'On ne peut rien affirmer'], ans: 0, why: 'Principe des tiroirs : 101 clés pour 100 cases, donc deux clés au moins partagent une case, quelle que soit h. Le nombre exact de collisions dépend de la fonction.' });
+  Sim.quiz('#q2', { q: 'Une table à chaînage de 1 000 cases contient 2 000 clés bien réparties. Quelle est la longueur moyenne d’une chaîne ?', opts: ['0,5', '1', '2', '2 000'], ans: 2, why: 'La longueur moyenne d’une chaîne est le facteur de charge α = n / m = 2 000 / 1 000 = 2. Avec le chaînage, α peut dépasser 1 (une case peut contenir plusieurs clés).' });
+  Sim.quiz('#q3', { q: 'Table à sondage linéaire de 8 cases, h(k) = k mod 8. On insère 5, 13 et 21, puis on cherche 29 (absent). Combien de cases lit-on ?', opts: ['1', '3', '4', '8'], ans: 2, why: '5, 13, 21 ont tous l’adresse 5 : ils occupent les cases 5, 6 et 7. Chercher 29 (adresse 5) lit les cases 5, 6, 7 (occupées), puis la case 0, vide : 4 cases lues.' });
+  Sim.quiz('#q4', { q: 'Combien de comparaisons au plus pour fusionner deux tableaux triés de 5 et de 7 éléments ?', opts: ['5', '7', '11', '12'], ans: 2, why: 'Chaque comparaison place un élément ; quand un des deux tableaux est vide, le reste est recopié sans comparer. Au plus n − 1 = 12 − 1 = 11 comparaisons.' });
+  Sim.quiz('#q5', { q: 'On trie 1 000 000 d’éléments avec le tri fusion. Environ combien de niveaux a la récursion ?', opts: ['10', '20', '1 000', '500 000'], ans: 1, why: 'On coupe en deux à chaque niveau : il faut log₂ 1 000 000 ≈ 20 niveaux pour arriver à des morceaux d’un seul élément. Chaque niveau coûte au plus n comparaisons : environ 20 millions au total.' });
+  Sim.quiz('#q6', { q: 'On partitionne [4, 9, 2, 7, 5] avec pour pivot le dernier élément. Quel tableau obtient-on ?', opts: ['[4, 2, 5, 7, 9]', '[2, 4, 5, 7, 9]', '[4, 9, 2, 5, 7]', '[5, 4, 9, 2, 7]'], ans: 0, why: 'Pivot 5. 4 < 5 : reste en place. 9 : non. 2 < 5 : échangé avec 9, donnant [4, 2, 9, 7, 5]. 7 : non. Le pivot est échangé avec 9 : [4, 2, 5, 7, 9]. Le pivot est en case 2, les petits à gauche, les grands à droite (pas forcément triés).' });
+  Sim.quiz('#q7', { q: 'Le tri rapide (pivot = dernier) trie un tableau <b>déjà trié</b> de n éléments. Quel est son coût ?', opts: ['Θ(n)', 'Θ(n log n)', 'Θ(n²)', 'Θ(2ⁿ)'], ans: 2, why: 'Le pivot est toujours le plus grand : une partie est vide, l’autre contient n − 1 éléments. On obtient (n − 1) + (n − 2) + … = n(n − 1)/2 comparaisons, soit Θ(n²), et la pile monte jusqu’à n appels.' });
+  Sim.quiz('#q8', { q: 'Quel tri garantit Θ(n log n) dans tous les cas <b>et</b> n’utilise que Θ(1) de mémoire supplémentaire ?', opts: ['Le tri fusion', 'Le tri rapide', 'Le tri par tas', 'Le tri par insertion'], ans: 2, why: 'Le tri par tas (séance 3) garantit Θ(n log n) et trie sur place. Le tri fusion demande Θ(n) de mémoire, le tri rapide peut atteindre Θ(n²), l’insertion est en Θ(n²).' });
+})();
+</script>
+<script src="../assets/deck.js?v=1796309102284"></script>
+</body>
+</html>

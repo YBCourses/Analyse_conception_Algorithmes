@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TP 4 · Hachage, tri fusion et tri rapide</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Source+Serif+4:wght@600;700&display=swap">
+<link rel="stylesheet" href="../assets/theme.css">
+<link rel="stylesheet" href="../assets/doc.css">
+</head>
+<body data-tp="tp4" data-seance="4" data-titre="TP 4 · Hachage, tri fusion et tri rapide" data-fichiers="tp4.c">
+<header class="top"><div class="gut">
+  <div class="plate"><img src="../assets/inpt-logo.png" alt="INPT, Institut National des Postes et Télécommunications"></div>
+  <div class="eyebrow">Conception et Analyse des Algorithmes · Séance 4</div>
+  <h1>TP 4 · Hachage, tri fusion et tri rapide</h1>
+  <div class="meta"><span>Durée : 1 heure de programmation et 20 minutes d’exercices sur papier</span><span>Langage : C</span><span>Yassine Ben-Aboud</span></div>
+  <nav class="links"><a href="../index.html">Accueil du cours</a><a href="slides.html">Diaporama</a><a class="cur" href="tp.html">Sujet du TP 4</a><button class="tbtn" id="theme" type="button">Thème clair / sombre</button></nav>
+</div></header>
+
+<div class="gut layout">
+<aside class="toc"><h4>Sommaire</h4>
+  <a href="#identite">Vos informations</a>
+  <a href="#mode">Mode d’emploi</a>
+  <a href="#demarrer">Pour démarrer</a>
+  <a href="#p0">Partie 0 · Exercices de cours</a>
+  <a href="#p1">Partie 1 · Table de hachage</a>
+  <a href="#p2">Partie 2 · Tri fusion</a>
+  <a href="#p3">Partie 3 · Tri rapide</a>
+  <a href="#envoi">Envoyer le compte rendu</a>
+  <a href="#aide">Aide</a>
+</aside>
+<article>
+
+<h2 id="identite">Vos informations</h2>
+<div class="ident">
+  <label>Nom<input id="f-nom" data-k="nom" autocomplete="family-name" placeholder="Nom de famille"></label>
+  <label>Prénom<input id="f-prenom" data-k="prenom" autocomplete="given-name" placeholder="Prénom"></label>
+  <label>Groupe ou filière<input id="f-groupe" data-k="groupe" placeholder="Par exemple : 1A, groupe 2"></label>
+  <label>Binôme (facultatif)<input id="f-binome" data-k="binome" placeholder="Nom et prénom de votre binôme"></label>
+</div>
+<p class="small" style="font-size:14px;color:var(--muted);margin-top:10px">Ces informations figureront dans votre fichier de compte rendu. Tout ce que vous saisissez dans cette page est enregistré automatiquement dans votre navigateur : vous pouvez fermer la page et reprendre plus tard, sur le même ordinateur.</p>
+
+<h2 id="mode">Mode d’emploi du TP</h2>
+<div class="stepline"><b class="num">1</b><div><b>Renseignez vos informations</b> ci-dessus.</div></div>
+<div class="stepline"><b class="num">2</b><div>Faites la <b>partie 0</b> (exercices sur papier ou directement dans cette page), puis <b>téléchargez</b> <code>tp4.c</code>, <b>complétez</b> les TODO et <b>testez</b> votre programme partie par partie.</div></div>
+<div class="stepline"><b class="num">3</b><div><b>Remplissez les tableaux</b> de cette page avec ce que votre programme affiche, et <b>répondez aux questions</b>.</div></div>
+<div class="stepline"><b class="num">4</b><div><b>Exportez</b> votre compte rendu en JSON (section « Envoyer le compte rendu »), puis déposez dans le devoir du TP 4 sur <b>Classroom</b> <b>deux fichiers</b> : le JSON et votre <code>tp4.c</code> complété. Le TP se remet <b>à la fin de la séance</b>.</div></div>
+<div class="callout">Dans ce TP, vous <b>prédisez avant d’exécuter</b> : vos prédictions comptent autant que les mesures. Les comptages (comparaisons) ne dépendent pas de la machine : vous devez retrouver les mêmes nombres que vos voisins.</div>
+
+<h2 id="demarrer">Pour démarrer</h2>
+<p>Vous allez ranger des clés dans une table de hachage à chaînage, écrire le tri fusion, puis le tri rapide, et <b>mesurer</b> le nombre de comparaisons de chacun selon la disposition des données.</p>
+<p><a class="btn" href="../files/s4/tp4.c" download>Télécharger tp4.c</a></p>
+<pre class="code" data-lang="terminal">gcc tp4.c -o tp4 -O0 -Wall
+./tp4            # sous Windows : tp4.exe</pre>
+<p>Le fichier contient la structure <code>Cell</code>, la constante <code>M</code> (nombre de cases de la table, définie par <code>#define</code>), des fonctions fournies (<code>ht_init</code>, <code>ht_liberer</code>, <code>plus_longue_chaine</code>, <code>remplir</code>, <code>est_trie</code>, <code>echanger</code>, <code>tri_rapide</code>…) et six fonctions à écrire, marquées <code>TODO 1</code> à <code>TODO 6</code> (le dernier est facultatif). Les fonctions <code>partie1()</code> à <code>partie3()</code> font les expériences. Au départ, seule la partie 1 est active : dans <code>main</code>, vous activerez les suivantes une par une.</p>
+
+<h2 id="p0">Partie 0 · Exercices de cours <span class="dur">20 min, sur papier</span></h2>
+<p>Huit exercices courts sur le hachage et les tris. Répondez directement dans cette page (ou sur une feuille, que vous photographierez : dans ce cas écrivez « voir feuille » dans la case). Ces réponses font partie de votre compte rendu.</p>
+
+<h3>Exercice 1 · Ranger et chercher</h3>
+<p>Table de <b>m = 7</b> cases, <code>h(k) = k mod 7</code>. On insère dans l’ordre <b>10, 3, 17, 24, 8</b>. Remplissez la table avec le <b>chaînage</b> (insertion en tête de liste, écrivez le contenu de chaque case de la tête vers la fin, par exemple « 5, 9 »), puis avec le <b>sondage linéaire</b> (une clé par case, laissez vide une case libre).</p>
+<div class="tw"><table class="tbl" data-table="td1_chain" data-title="Exercice 1 · chaînage">
+  <tr><th class="num">Case</th><th>Contenu de la chaîne (de la tête vers la fin)</th></tr>
+  <tr><td class="num">0</td><td data-in></td></tr>
+  <tr><td class="num">1</td><td data-in></td></tr>
+  <tr><td class="num">2</td><td data-in></td></tr>
+  <tr><td class="num">3</td><td data-in></td></tr>
+  <tr><td class="num">4</td><td data-in></td></tr>
+  <tr><td class="num">5</td><td data-in></td></tr>
+  <tr><td class="num">6</td><td data-in></td></tr>
+</table></div>
+<div class="tw"><table class="tbl" data-table="td1_open" data-title="Exercice 1 · sondage linéaire">
+  <tr><th class="num">Case</th><th>Clé rangée</th></tr>
+  <tr><td class="num">0</td><td data-in></td></tr>
+  <tr><td class="num">1</td><td data-in></td></tr>
+  <tr><td class="num">2</td><td data-in></td></tr>
+  <tr><td class="num">3</td><td data-in></td></tr>
+  <tr><td class="num">4</td><td data-in></td></tr>
+  <tr><td class="num">5</td><td data-in></td></tr>
+  <tr><td class="num">6</td><td data-in></td></tr>
+</table></div>
+<p>Combien de clés (chaînage) ou de cases (sondage) lit-on pour chercher <b>31</b> (absent) dans chacune des deux tables ?</p>
+<div class="tw"><table class="tbl" data-table="td1_cout" data-title="Exercice 1 · coût de la recherche de 31">
+  <tr><th>Méthode</th><th>Éléments lus pour chercher 31</th></tr>
+  <tr><td>chaînage (clés lues)</td><td data-in></td></tr>
+  <tr><td>sondage linéaire (cases lues, la case vide qui arrête la recherche comprise)</td><td data-in></td></tr>
+</table></div>
+
+<h3>Exercice 2 · Détecter un doublon</h3>
+<ol>
+  <li data-q="td2_q1">Détecter un doublon dans un tableau de n entiers. Décrivez l’algorithme à deux boucles imbriquées puis celui qui utilise une table de hachage, et donnez la complexité de chacun.</li>
+</ol>
+
+<h3>Exercice 3 · Choisir la taille de la table</h3>
+<p>Une table à <b>sondage linéaire</b> de 1 000 cases contient 900 clés. Calculez α et le nombre moyen de cases lues pour une recherche <b>ratée</b> (formule : ½ (1 + 1 / (1 − α)²)). Que proposez-vous ? Refaites le calcul après votre proposition.</p>
+<div class="tw"><table class="tbl" data-table="td3" data-title="Exercice 3 · taille de la table">
+  <tr><th>Grandeur</th><th>Avant (1 000 cases)</th><th>Après votre proposition</th></tr>
+  <tr><td>nombre de cases</td><td class="num">1 000</td><td data-in></td></tr>
+  <tr><td>facteur de charge α</td><td data-in></td><td data-in></td></tr>
+  <tr><td>cases lues en moyenne (recherche ratée)</td><td data-in></td><td data-in></td></tr>
+</table></div>
+
+<h3>Exercice 4 · Fusion et stabilité</h3>
+<p>Fusionnez les deux paquets triés <b>(2, 6, 9)</b> et <b>(1, 6, 8)</b> en prenant, à égalité, l’élément de gauche.</p>
+<ol>
+  <li data-q="td4_q1">Écrivez le résultat de la fusion. Pour distinguer les deux « 6 », notez-les 6<sub>g</sub> (paquet de gauche) et 6<sub>d</sub> (paquet de droite) : lequel passe en premier ?</li>
+  <li data-q="td4_q2">Pourquoi est-ce utile de conserver l’ordre d’origine des éléments égaux ? Comment s’appelle cette propriété ?</li>
+</ol>
+
+<h3>Exercice 5 · Dérouler le tri rapide</h3>
+<p>Déroulez le tri rapide (pivot = dernier élément) sur le tableau <b>[4, 2, 7, 1, 3]</b>. Écrivez les tableaux avec des espaces entre les valeurs.</p>
+<div class="tw"><table class="tbl" data-table="td5" data-title="Exercice 5 · tri rapide sur [4, 2, 7, 1, 3]">
+  <tr><th>Étape</th><th>Votre réponse</th></tr>
+  <tr><td>tableau après la première partition</td><td data-in></td></tr>
+  <tr><td>position finale du pivot 3 (indice)</td><td data-in></td></tr>
+  <tr><td>partie gauche après tri</td><td data-in></td></tr>
+  <tr><td>partie droite après tri</td><td data-in></td></tr>
+  <tr><td>tableau final</td><td data-in></td></tr>
+</table></div>
+
+<h3>Exercice 6 · Mesurer l’écart de coût</h3>
+<p>Combien d’opérations environ pour trier <b>n = 1 024</b> éléments avec un tri en <code>n log₂ n</code> ? Et avec un tri en <code>n²</code> ? Quel est le rapport ?</p>
+<div class="tw"><table class="tbl" data-table="td6" data-title="Exercice 6 · écart de coût">
+  <tr><th>Grandeur</th><th>Valeur approchée</th></tr>
+  <tr><td>opérations avec un tri en n log₂ n</td><td data-in></td></tr>
+  <tr><td>opérations avec un tri en n²</td><td data-in></td></tr>
+  <tr><td>rapport entre les deux (arrondi)</td><td data-in></td></tr>
+</table></div>
+
+<h3>Exercice 7 · Pire cas du tri rapide</h3>
+<ol>
+  <li data-q="td7_q1">Donnez un tableau de 5 éléments qui déclenche le <b>pire cas</b> du tri rapide à pivot dernier. Combien de comparaisons fait-on ? Justifiez par la somme des comparaisons à chaque partition.</li>
+</ol>
+
+<h3>Exercice 8 · Choisir un tri</h3>
+<p>Quel tri choisir (insertion, tas, fusion, rapide) dans chaque situation, et pourquoi ?</p>
+<ol>
+  <li data-q="td8_a">Un tableau <b>presque trié</b> de 1 000 000 d’éléments qui change peu.</li>
+  <li data-q="td8_b">Un microcontrôleur avec <b>très peu de mémoire</b>.</li>
+  <li data-q="td8_c">Trier des élèves par classe, <b>sans bouleverser</b> l’ordre alphabétique déjà obtenu.</li>
+</ol>
+
+<h2 id="p1">Partie 1 · La table de hachage à chaînage <span class="dur">25 min</span></h2>
+<p>La table est un tableau de <code>M</code> pointeurs, chacun désignant la <b>tête</b> d’une liste chaînée (ou <code>NULL</code>). Ici <code>M</code> vaut <b>101</b>. Une clé <code>cle</code> est rangée dans la case <code>cle % M</code>.</p>
+<div class="step-tp"><b>1.1 · TODO 1</b> Écrivez <code>ht_inserer(Cell *table[], int cle)</code> : calculez la case <code>i = cle % M</code>, créez une cellule avec <code>malloc</code> (<code>nb_malloc++</code>), remplissez sa clé, faites-la pointer vers l’<b>ancienne tête</b> (<code>table[i]</code>), puis faites pointer la case vers elle. C’est l’insertion en tête de liste de la séance 2.</div>
+<div class="step-tp"><b>1.2 · TODO 2</b> Écrivez <code>ht_chercher(Cell *table[], int cle)</code> : partez de la tête de la case <code>cle % M</code> et parcourez la chaîne. Pour <b>chaque cellule examinée</b>, faites <code>nb_comp++</code> : cela mesure le coût. Renvoyez la cellule trouvée, ou <code>NULL</code>.</div>
+<div class="step-tp"><b>1.3</b> <b>Avant d’exécuter</b>, regardez dans <code>partie1()</code> les cinq clés insérées (5, 106, 207, 8, 310) et prédisez le contenu des cases 5, 7 et 99, puis le coût de chaque recherche. Exécutez et recopiez ce qui s’affiche.</div>
+<div class="tw"><table class="tbl" data-table="p1a" data-title="Partie 1 · petite table">
+  <tr><th>Observation</th><th>Attendu (votre prédiction)</th><th>Résultat du programme</th></tr>
+  <tr><td>contenu de la case 5 (de la tête vers la fin)</td><td data-in></td><td data-in></td></tr>
+  <tr><td>contenu de la case 7</td><td data-in></td><td data-in></td></tr>
+  <tr><td>plus longue chaîne</td><td data-in></td><td data-in></td></tr>
+  <tr><td>chercher 106 : comparaisons</td><td data-in></td><td data-in></td></tr>
+  <tr><td>chercher 5 : comparaisons</td><td data-in></td><td data-in></td></tr>
+  <tr><td>chercher 308 (absent) : comparaisons</td><td data-in></td><td data-in></td></tr>
+  <tr><td>chercher 99 (absent) : comparaisons</td><td data-in></td><td data-in></td></tr>
+  <tr><td>compteurs <code>malloc</code> et <code>free</code> à la fin de la première série</td><td data-in></td><td data-in></td></tr>
+</table></div>
+<p><b>Questions</b></p>
+<ol>
+  <li data-q="p1_q1">Pourquoi chercher 5 coûte-t-il 3 comparaisons alors que chercher 106 n’en coûte que 2 ? Quelle conséquence de l’insertion <b>en tête</b> observez-vous ?</li>
+  <li data-q="p1_q2">Chercher 99 coûte 0 comparaison, alors que 99 est absent. Expliquez pourquoi, et dites ce que cela montre sur le rôle de la fonction de hachage.</li>
+  <li data-q="p1_q3">La partie 1 libère toute la table. Que vaut la différence <code>nb_malloc - nb_free</code> à la fin ? Que signifierait une valeur non nulle ?</li>
+</ol>
+
+<h4>L’expérience : le coût selon le facteur de charge</h4>
+<p>La seconde série de <code>partie1()</code> insère <b>n</b> clés pseudo-aléatoires (graine fixe, donc mêmes résultats pour tout le monde) dans la table de <b>101 cases</b>, pour cinq valeurs de n. Elle relève la <b>plus longue chaîne</b> et le <b>nombre moyen de comparaisons</b> d’une recherche <b>réussie</b> (on cherche chaque clé insérée). Recopiez les résultats, puis calculez la dernière colonne à la main.</p>
+<div class="tw"><table class="tbl" data-table="p1b" data-title="Partie 1 · facteur de charge">
+  <tr><th class="num">n</th><th>α = n / 101</th><th>Plus longue chaîne</th><th>Comparaisons moyennes (recherche réussie)</th><th>1 + α/2 (à calculer)</th></tr>
+  <tr><td class="num">25</td><td data-in></td><td data-in></td><td data-in></td><td data-in></td></tr>
+  <tr><td class="num">50</td><td data-in></td><td data-in></td><td data-in></td><td data-in></td></tr>
+  <tr><td class="num">101</td><td data-in></td><td data-in></td><td data-in></td><td data-in></td></tr>
+  <tr><td class="num">202</td><td data-in></td><td data-in></td><td data-in></td><td data-in></td></tr>
+  <tr><td class="num">404</td><td data-in></td><td data-in></td><td data-in></td><td data-in></td></tr>
+</table></div>
+<p><b>Questions</b></p>
+<ol>
+  <li data-q="p1_q4">Comparez la colonne mesurée et la colonne « 1 + α/2 ». Que constatez-vous ? Reliez-le à la formule Θ(1 + α) du cours.</li>
+  <li data-q="p1_q5">Pour 404 clés dans 101 cases, α dépasse 1 : est-ce possible avec le chaînage ? Et avec le sondage linéaire ? Pourquoi ?</li>
+  <li data-q="p1_q6">Si la table grandit en même temps que le nombre de clés (M proportionnel à n), que devient le coût moyen d’une recherche, avec Θ ? Pourquoi le pire cas, lui, reste-t-il en Θ(n) ?</li>
+</ol>
+
+<h2 id="p2">Partie 2 · Le tri fusion <span class="dur">15 min</span></h2>
+<p>Le tri fusion coupe le tableau en deux, trie chaque moitié (récursivement), puis <b>fusionne</b> les deux moitiés triées dans un tableau de travail <code>tmp</code>.</p>
+<div class="step-tp"><b>2.1 · TODO 3</b> Écrivez <code>fusionner(int t[], int tmp[], int g, int m, int d)</code> : <code>t[g..m]</code> et <code>t[m+1..d]</code> sont triées, il faut les fusionner dans <code>tmp</code> puis recopier dans <code>t</code>. Avec trois indices <code>i</code>, <code>j</code>, <code>k</code> et deux boucles de fin. Faites <code>nb_comp++</code> à chaque comparaison de <code>t[i]</code> et <code>t[j]</code>.</div>
+<div class="step-tp"><b>2.2 · TODO 4</b> Écrivez <code>tri_fusion(int t[], int tmp[], int g, int d)</code> : si <code>g >= d</code> on ne fait rien (cas de base), sinon on calcule le milieu <code>m</code>, on trie la moitié gauche, la moitié droite, puis on fusionne.</div>
+<div class="step-tp"><b>2.3</b> Activez <code>partie2()</code> dans <code>main</code>. <b>Avant d’exécuter</b>, prédisez le tableau obtenu en triant <code>{5, 2, 8, 1, 9, 3, 7, 4}</code> et un <b>majorant</b> du nombre de comparaisons (indice : au plus n comparaisons par niveau, et log₂ n niveaux). Puis recopiez.</div>
+<div class="tw"><table class="tbl" data-table="p2a" data-title="Partie 2 · petit tableau">
+  <tr><th>Étape</th><th>Attendu (votre prédiction)</th><th>Résultat du programme</th></tr>
+  <tr><td>tableau trié</td><td data-in></td><td data-in></td></tr>
+  <tr><td>nombre de comparaisons (majorant attendu, puis valeur mesurée)</td><td data-in></td><td data-in></td></tr>
+</table></div>
+<p>Le programme trie ensuite des tableaux de 100, 400 et 1 600 éléments, <b>mélangés</b> puis <b>déjà triés</b>, et indique le nombre de comparaisons. Calculez la dernière colonne (avec une calculatrice : log₂ 100 ≈ 6,64 ; log₂ 400 ≈ 8,64 ; log₂ 1 600 ≈ 10,64).</p>
+<div class="tw"><table class="tbl" data-table="p2b" data-title="Partie 2 · tri fusion sur de grands tableaux">
+  <tr><th class="num">n</th><th>Comparaisons (mélangé)</th><th>Comparaisons (déjà trié)</th><th>n log₂ n (à calculer)</th></tr>
+  <tr><td class="num">100</td><td data-in></td><td data-in></td><td data-in></td></tr>
+  <tr><td class="num">400</td><td data-in></td><td data-in></td><td data-in></td></tr>
+  <tr><td class="num">1 600</td><td data-in></td><td data-in></td><td data-in></td></tr>
+</table></div>
+<p><b>Questions</b></p>
+<ol>
+  <li data-q="p2_q1">Pourquoi fusionner deux moitiés triées de n éléments au total coûte-t-il au plus n − 1 comparaisons ? Que devient le coût quand l’une des moitiés est vide plus tôt ?</li>
+  <li data-q="p2_q2">Le nombre de comparaisons dépend-il beaucoup de la disposition des données (mélangé ou déjà trié) ? Comparez à la valeur n log₂ n et reliez-le à la complexité Θ(n log n) garantie du cours.</li>
+  <li data-q="p2_q3">Quel prix paye-t-on pour cette garantie ? Précisez la mémoire supplémentaire utilisée par votre programme, avec Θ.</li>
+</ol>
+
+<h2 id="p3">Partie 3 · Le tri rapide et la mesure <span class="dur">20 min</span></h2>
+<p>Le tri rapide choisit un <b>pivot</b>, range les plus petits à sa gauche et les plus grands à sa droite (<b>partition</b>), puis trie chaque côté. Ici le pivot est le <b>dernier</b> élément.</p>
+<div class="step-tp"><b>3.1 · TODO 5</b> Écrivez <code>partitionner(int t[], int g, int d)</code> : pivot = <code>t[d]</code>, frontière <code>i = g</code>, puis une boucle sur <code>j</code> de <code>g</code> à <code>d - 1</code> où chaque élément plus petit que le pivot est échangé avec <code>t[i]</code> et fait avancer <code>i</code>. À la fin, le pivot est échangé avec <code>t[i]</code>, qui est renvoyé. Faites <code>nb_comp++</code> à chaque comparaison avec le pivot. La fonction <code>tri_rapide</code> est déjà écrite.</div>
+<div class="step-tp"><b>3.2</b> Activez <code>partie3()</code>. <b>Avant d’exécuter</b>, prédisez lequel des trois tableaux (mélangé, déjà trié, trié à l’envers) coûtera le plus de comparaisons avec n = 1 600. Le programme mesure aussi, sur le tableau déjà trié, une variante avec le pivot au <b>milieu</b> (colonne de droite : elle ne changera de valeur qu’après le TODO 6).</div>
+<div class="step-tp"><b>3.3 · TODO 6 (facultatif)</b> Écrivez <code>partitionner_milieu</code> : échangez d’abord l’élément du milieu avec le dernier, puis réutilisez <code>partitionner</code>. Relancez et observez la dernière colonne.</div>
+<p>Calculez les deux colonnes de référence à la main : <code>n log₂ n</code> (avec les logarithmes donnés plus haut) et <code>n²/2</code>.</p>
+<div class="tw"><table class="tbl" data-table="p3" data-title="Partie 3 · tri rapide sur de grands tableaux">
+  <tr><th class="num">n</th><th>Mélangé</th><th>Déjà trié</th><th>Trié à l’envers</th><th>n log₂ n (à calculer)</th><th>n²/2 (à calculer)</th><th>Déjà trié, pivot au milieu (TODO 6)</th></tr>
+  <tr><td class="num">100</td><td data-in></td><td data-in></td><td data-in></td><td data-in></td><td data-in></td><td data-in></td></tr>
+  <tr><td class="num">400</td><td data-in></td><td data-in></td><td data-in></td><td data-in></td><td data-in></td><td data-in></td></tr>
+  <tr><td class="num">1 600</td><td data-in></td><td data-in></td><td data-in></td><td data-in></td><td data-in></td><td data-in></td></tr>
+</table></div>
+<p><b>Questions</b></p>
+<ol>
+  <li data-q="p3_q1">Pourquoi un tableau <b>déjà trié</b> est-il le pire cas pour un pivot choisi en dernière position ? Décrivez ce que fait la première partition, et la taille des deux côtés obtenus.</li>
+  <li data-q="p3_q2">Pour n = 1 600, comparez le nombre de comparaisons du tableau mélangé et du tableau déjà trié. Quelles familles de croissance (n log n ou n²) reconnaissez-vous pour chacun ? Vérifiez avec les colonnes de référence.</li>
+  <li data-q="p3_q3">Que se passe-t-il avec le pivot au milieu sur un tableau déjà trié ? (Si vous n’avez pas fait le TODO 6, répondez par un raisonnement : où se trouve le milieu du tableau trié, et que donne la partition ?)</li>
+  <li data-q="p3_q4">Comparez le tri fusion et le tri rapide sur le tableau mélangé de 1 600 éléments : lequel fait le moins de comparaisons ? Dans quelle situation préférez-vous l’un ou l’autre (garantie, mémoire, pire cas) ?</li>
+</ol>
+
+<h2 id="envoi">Envoyer le compte rendu</h2>
+<div class="callout">Votre compte rendu se compose de <b>deux fichiers</b> : l’export JSON de cette page (qui contient aussi la partie 0) et votre <code>tp4.c</code> complété.</div>
+<div class="stepline"><b class="num">1</b><div><b>Vérifiez</b> que votre programme compile sans erreur, que les parties 1, 2 et 3 donnent les résultats attendus (tableaux « trié » et non « NON TRIÉ ») et que <code>malloc</code> et <code>free</code> sont égaux. Cochez ensuite :
+  <label class="chk"><input type="checkbox" data-k="code_c_ok"> J’ai complété et testé <code>tp4.c</code> (TODO 1 à 5, et 6 si possible)</label></div></div>
+<div class="stepline"><b class="num">2</b><div><b>Exportez</b> votre compte rendu. Le fichier <code>TP4_NOM_Prenom.json</code> contient vos informations, les tableaux, vos réponses et l’état de la case à cocher.
+  <div class="btns"><button class="btn" id="btn-export" type="button">Exporter mon compte rendu (JSON)</button><button class="btn sec" id="btn-copy" type="button">Copier le JSON</button></div>
+  <div id="export-msg" class="msg" role="status"></div></div></div>
+<div class="stepline"><b class="num">3</b><div><b>Déposez</b> dans le devoir du TP 4 sur <b>Classroom</b>, en une seule remise, les deux fichiers : <code>TP4_NOM_Prenom.json</code> et <code>tp4.c</code>. Renommez le fichier de code avec votre nom (par exemple <code>tp4_NOM.c</code>), puis cliquez sur « Remettre ». Si vous avez fait des exercices sur une feuille, déposez aussi sa photo.</div></div>
+<div class="warn" style="margin-top:16px"><b>Reprendre un travail plus tard</b><br>Sur le même ordinateur, la page se souvient de tout. Sur un autre ordinateur, importez votre JSON : <label class="btn sec" style="cursor:pointer;margin-left:6px">Importer un JSON<input id="file-import" type="file" accept=".json,application/json" style="display:none"></label> <button class="btn sec" id="btn-reset" type="button" style="margin-left:6px">Tout effacer</button></div>
+<div class="savebar"><span id="save-status">Brouillon enregistré dans ce navigateur.</span><b id="progress"></b></div>
+
+<h2 id="aide">Aide</h2>
+<details><summary>Le programme plante (erreur de segmentation)</summary><div>Cherchez un pointeur suivi alors qu’il vaut <code>NULL</code> : par exemple <code>c->cle</code> ou <code>c->suivant</code> alors que <code>c</code> est <code>NULL</code>. Dans <code>ht_chercher</code>, testez <code>c != NULL</code> <b>avant</b> de lire <code>c->cle</code>.</div></details>
+<details><summary>TODO 1 : toutes les clés semblent perdues, ou une chaîne se coupe</summary><div>L’ordre des deux dernières instructions compte : d’abord <code>c->suivant = table[i];</code> (la cellule retient l’ancienne tête), <b>puis</b> <code>table[i] = c;</code>. Dans l’ordre inverse, vous perdez toute la chaîne existante. N’oubliez pas <code>nb_malloc++</code>.</div></details>
+<details><summary>TODO 2 : le nombre de comparaisons est toujours 0</summary><div>Faites <code>nb_comp++</code> à <b>chaque cellule examinée</b>, dans la boucle, avant de comparer la clé. Une case vide ne fait entrer dans la boucle aucune fois : elle coûte 0 comparaison, c’est normal.</div></details>
+<details><summary>Les compteurs malloc et free sont différents</summary><div>Vérifiez que <code>nb_malloc++</code> est bien dans <code>ht_inserer</code>. La fonction <code>ht_liberer</code> est fournie et compte déjà les <code>free</code>. Si vous testez avec les deux séries de la partie 1, les compteurs sont cumulés : ils doivent rester égaux.</div></details>
+<details><summary>TODO 3 : le tableau trié contient des valeurs en double ou perd des valeurs</summary><div>Après la boucle principale, il reste souvent des éléments dans <b>une seule</b> des deux moitiés : les deux boucles <code>while (i &lt;= m)</code> et <code>while (j &lt;= d)</code> les recopient. Pensez aussi à <b>recopier tmp dans t</b> à la fin : sans cela, le tableau d’origine n’est jamais modifié.</div></details>
+<details><summary>TODO 3 : l’indice k démarre au mauvais endroit</summary><div><code>k</code> démarre à <code>g</code> (début de l’intervalle), pas à 0. Pour la moitié droite, <code>j</code> démarre à <code>m + 1</code>.</div></details>
+<details><summary>TODO 4 : récursion infinie</summary><div>Le cas de base est <code>g >= d</code> : un intervalle d’un élément ou vide ne se coupe plus. Les deux appels utilisent <code>m</code> : <code>(g, m)</code> puis <code>(m + 1, d)</code>. Utiliser <code>(g, m - 1)</code> ou <code>(m, d)</code> peut boucler.</div></details>
+<details><summary>TODO 5 : le tri rapide ne trie pas, ou boucle</summary><div>Le pivot est <code>t[d]</code> (le dernier). La boucle va de <code>j = g</code> à <code>j &lt; d</code> : elle <b>ne regarde pas</b> le pivot. Après la boucle, <code>echanger(&amp;t[i], &amp;t[d]);</code> place le pivot, puis <code>return i;</code>. Si vous renvoyez autre chose que la position finale du pivot, <code>tri_rapide</code> se trompe de bornes.</div></details>
+<details><summary>Le tri rapide sur tableau trié est très lent</summary><div>C’est normal : c’est justement le pire cas que vous mesurez (n²/2 comparaisons). Pour n = 1 600 cela fait environ 1,3 million de comparaisons, ce qui reste instantané.</div></details>
+<details><summary>Le bouton d’export ne télécharge rien</summary><div>Utilisez « Copier le JSON », collez le contenu dans un fichier texte nommé <code>TP4_NOM_Prenom.json</code>, puis déposez ce fichier.</div></details>
+</article>
+</div>
+<script src="../assets/doc.js"></script>
+<script src="../assets/tp.js"></script>
+</body>
+</html>

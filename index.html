@@ -5,7 +5,7 @@
 <style>
   /* Page d'accueil du cours : en-tête bleu institutionnel, séances en grille. */
   body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--font); font-size: 17px; line-height: 1.5; }
-  .wrap { width: 100%; max-width: 1180px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  .wrap { box-sizing: border-box; width: 100%; max-width: 1180px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
   header.top { background: var(--cover-bg); color: var(--cover-fg); }
   header.top .wrap { padding-block: 44px 48px; display: grid; gap: 14px; }
   .plate { background: #fff; border-radius: 12px; padding: 8px 16px; display: inline-flex; justify-self: start; box-shadow: 0 8px 24px rgba(0,0,0,.25); margin-bottom: 8px; }
@@ -14,6 +14,11 @@
   h1 { margin: 0; font-size: clamp(32px, 5.4vw, 56px); line-height: 1.06; font-weight: 800; text-wrap: balance; max-width: 24ch; }
   .meta { display: flex; flex-wrap: wrap; gap: 8px 28px; font-size: 16px; opacity: .88; }
   .meta b { font-weight: 700; }
+  nav.tabs { background: var(--surface); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 10; }
+  nav.tabs .wrap { display: flex; gap: 6px; align-items: center; }
+  nav.tabs a { text-decoration: none; color: var(--muted); font: 700 16px var(--font); padding: 14px 20px; border-bottom: 3px solid transparent; }
+  nav.tabs a.on { color: var(--accent); border-bottom-color: var(--accent); }
+  nav.tabs a:hover { color: var(--head); }
   .toolbar { display: flex; justify-content: flex-end; padding-top: 14px; }
   .tbtn { border: 1px solid var(--line); background: var(--surface); color: var(--fg); border-radius: 8px; padding: 6px 14px; font: 600 14px var(--font); cursor: pointer; }
   main .wrap { padding-block: 8px 56px; }
@@ -55,6 +60,9 @@
     <div class="meta"><span id="h-module"></span><span id="h-ens"></span><span id="h-annee"></span></div>
   </div>
 </header>
+<nav class="tabs" aria-label="Sections du site">
+  <div class="wrap"><a href="index.html" class="on" aria-current="page">Séances</a><a href="projets.html">Projets</a></div>
+</nav>
 <main>
   <div class="wrap">
     <div class="toolbar"><button class="tbtn" id="theme" type="button">Thème clair / sombre</button></div>

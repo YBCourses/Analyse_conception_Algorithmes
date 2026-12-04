@@ -38,9 +38,12 @@ window.COURSE = {
       ]
     },
     {
-      n: 4, titre: "Hachage et diviser pour régner", duree: "3 h", statut: "bientot",
-      resume: "Tables de hachage, tri fusion, tri rapide.",
-      diaporama: null, support: null, fichiers: []
+      n: 4, titre: "Hachage et diviser pour régner", duree: "3 h · cours, TP et projet fil rouge", statut: "disponible",
+      resume: "Tables de hachage, tri fusion, tri rapide, et cadre du projet fil rouge.",
+      diaporama: "s4/slides.html", support: null, tp: "s4/tp.html",
+      fichiers: [
+        { nom: "TP 4 · code de départ en C", chemin: "files/s4/tp4.c", type: "C" }
+      ]
     },
     {
       n: 5, titre: "Glouton et programmation dynamique", duree: "3 h", statut: "bientot",
