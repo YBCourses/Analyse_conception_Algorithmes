@@ -103,7 +103,7 @@
 
   function groupLine(p) {
     var g = p.groupe;
-    if (!g || !g.membres || !g.membres.length) return '<b>Groupe à venir</b> · tirage au sort à la séance 4';
+    if (!g || !g.membres || !g.membres.length) return '<b>Groupe non attribué</b>';
     return '<b>' + esc(g.nom || 'Groupe') + '</b> · ' + g.membres.map(esc).join(', ');
   }
   function overview() {
@@ -141,7 +141,7 @@
     var set = p.groupe && p.groupe.membres && p.groupe.membres.length;
     var gb = el('div', 'groupbox' + (set ? '' : ' empty'));
     if (set) { gb.appendChild(el('b', null, esc(p.groupe.nom || 'Groupe'))); p.groupe.membres.forEach(function (m) { gb.appendChild(el('span', 'chip', esc(m))); }); }
-    else gb.innerHTML = 'Groupe à venir : le tirage au sort a lieu à la séance 4.';
+    else gb.innerHTML = 'Groupe non attribué pour le moment.';
     root.appendChild(gb);
     root.append(el('h2', null, 'Le contexte'), el('p', 'lead', esc(p.contexte)));
     root.append(el('h2', null, 'La problématique'), el('div', 'prob', esc(p.probleme)));

@@ -185,5 +185,18 @@
     ]
   };
 
-  /* Composition des groupes (à renseigner) : projets[n-1].groupe = { nom: "Groupe 1", membres: ["Prénom Nom", …] } */
+  /* Composition des groupes (liste fournie par l’enseignant). Le tirage au sort des projets n’est pas encore enregistré :
+     une fois fait, renseigner projets[n-1].groupe = { nom: "Groupe 1", membres: […] } */
+  window.PROJETS.groupes = [ { "nom": "Groupe 1", "membres": [ "Elidrissi", "Elkhalloufi", "Ouchami", "Ennaciri" ] },
+     { "nom": "Groupe 2", "membres": [ "Ouhilal", "Jibouni", "Aachir", "Zouhair" ] },
+     { "nom": "Groupe 3", "membres": [ "Akdim", "Askour", "Amiri", "Anouar" ] },
+     { "nom": "Groupe 4", "membres": [ "Es-samaki", "Benradi", "Mokhtari", "Es-sadki" ] },
+     { "nom": "Groupe 5", "membres": [ "Benatia", "Derkaoui", "Chatire", "Benadada" ] },
+     { "nom": "Groupe 6", "membres": [ "Saoud", "Naji", "Ali" ] },
+     { "nom": "Groupe 7", "membres": [ "Saaki", "Chemcham", "Benjouad" ] },
+     { "nom": "Groupe 8", "membres": [ "Safae Elouarit", "Khadija Dhikli", "Fatima Zahra Mahjour" ] },
+     { "nom": "Groupe 9", "membres": [ "Saad", "Adam", "Marouane Ngayr" ] },
+     { "nom": "Groupe 10", "membres": [ "Douach", "Arejdal", "Laribia" ] } ];
+  /* Tirage au sort des projets (aléatoire, effectué le 2026-12-09) */
+  window.PROJETS.projets.forEach(function (p, i) { p.groupe = window.PROJETS.groupes[[8,1,4,2,7,5,0,9,3,6][i]]; });
 })();
