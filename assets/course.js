@@ -46,9 +46,12 @@ window.COURSE = {
       ]
     },
     {
-      n: 5, titre: "Glouton et programmation dynamique", duree: "3 h", statut: "bientot",
+      n: 5, titre: "Glouton et programmation dynamique", duree: "3 h · cours, TP et projet fil rouge", statut: "disponible",
       resume: "Choix local, sous-problèmes qui se chevauchent, mémoïsation et tabulation.",
-      diaporama: null, support: null, fichiers: []
+      diaporama: "s5/slides.html", support: null, tp: "s5/tp.html",
+      fichiers: [
+        { nom: "TP 5 · code de départ en C", chemin: "files/s5/tp5.c", type: "C" }
+      ]
     },
     {
       n: 6, titre: "Graphes", duree: "3 h", statut: "bientot",

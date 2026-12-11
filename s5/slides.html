@@ -1,0 +1,1014 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Séance 5 · Glouton et programmation dynamique</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Source+Serif+4:wght@600;700&display=swap">
+<link rel="stylesheet" href="../assets/theme.css?v=1796920885087">
+<link rel="stylesheet" href="../assets/deck.css?v=1796920885087">
+<link rel="stylesheet" href="../assets/deck4.css?v=1796920885087">
+<style>
+  /* Éléments propres à cette séance */
+  .flow { display: flex; align-items: center; justify-content: center; gap: 26px; }
+  .fbox { background: var(--surface); border: 3px solid var(--line); border-radius: 22px; padding: 26px 34px; text-align: center; font-size: 34px; line-height: 1.35; box-shadow: 0 14px 36px rgba(15,53,87,.08); }
+  .fbox.algo { background: var(--cover-bg); color: #fff; border-color: var(--cover-bg); min-width: 320px; font-size: 30px; }
+  .fbox .mono { white-space: nowrap; }
+  .fbox { padding: 24px 28px; font-size: 32px; }
+  .flow { gap: 16px; }
+  .fbox.algo small { color: #BCD3E8; font-size: 26px; }
+  .fbox .mono { font-size: 38px; color: var(--accent); font-weight: 700; }
+  .fbox b.l { display: block; font-size: 20px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+  .fbox.algo b.l { color: var(--cover-accent); }
+  .farrow { font-size: 64px; color: var(--blue); line-height: 1; }
+  .tl { position: relative; display: grid; grid-template-columns: repeat(6, 1fr); gap: 22px; padding-top: 40px; flex: 1; align-content: start; }
+  .tl::before { content: ""; position: absolute; left: 4%; right: 4%; top: 62px; height: 6px; background: var(--line); border-radius: 3px; }
+  .tl .nd { position: relative; display: flex; flex-direction: column; gap: 16px; align-items: stretch; }
+  .tl .dot { width: 52px; height: 52px; border-radius: 50%; background: var(--surface); border: 6px solid var(--line); margin: 0 auto; display: grid; place-items: center; font-weight: 800; font-size: 24px; color: var(--muted); z-index: 1; }
+  .tl .nd.now .dot { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .tl .nd .panel { padding: 26px 24px; font-size: 27px; flex: 1; }
+  .tl .nd.now .panel { background: var(--cover-bg); color: #fff; border-color: var(--cover-bg); }
+  .tl .nd.now .panel h3 { color: #fff; }
+  .tl .nd.now .small { color: #A9C2DB; }
+  .tl h3 { font-size: 34px; }
+  .cyc { display: grid; grid-template-columns: repeat(6, 1fr); gap: 0; align-items: stretch; }
+  .cyc .c { position: relative; background: var(--surface); border: 3px solid var(--line); border-radius: 22px; padding: 26px 20px; text-align: center; font-size: 29px; line-height: 1.3; margin-right: 38px; box-shadow: 0 14px 36px rgba(15,53,87,.07); }
+  .cyc .c:last-child { margin-right: 0; }
+  .cyc .c::after { content: "›"; position: absolute; right: -37px; top: 50%; transform: translateY(-58%); font-size: 64px; color: var(--blue); }
+  .cyc .c:last-child::after { display: none; }
+  .cyc .c b.n { display: grid; place-items: center; width: 62px; height: 62px; border-radius: 50%; background: var(--accent); color: #fff; font-size: 32px; margin: 0 auto 14px; }
+  .cyc .c.hot { background: var(--cover-bg); color: #fff; border-color: var(--cover-bg); }
+  .cyc .c.hot b.n { background: var(--cover-accent); color: #06121f; }
+  .mach { text-align: center; }
+  .mach .ic { font-size: 74px; line-height: 1; margin-bottom: 8px; }
+  .mach .sec { font: 800 78px var(--mono); color: var(--head); }
+  .mach .opsb { display: inline-block; margin-top: 12px; background: var(--ok-soft); color: var(--ok); font: 700 28px var(--mono); border-radius: 12px; padding: 8px 18px; }
+  .dbl { display: grid; grid-template-columns: 1fr 120px 1fr; gap: 22px; align-items: center; background: var(--surface); border: 2px solid var(--line); border-radius: 20px; padding: 28px 38px; font-size: 38px; box-shadow: 0 8px 22px rgba(15,53,87,.06); }
+  .dbl .nm { font: 700 36px var(--mono); color: var(--accent); text-align: right; }
+  .dbl .ef b { color: var(--head); }
+  .dbl .ar { font-size: 44px; text-align: center; color: var(--blue); }
+  .sq { display: inline-block; width: 46px; height: 46px; border-radius: 10px; margin: 5px; }
+  .sq.f { background: var(--c-one); } .sq.l { background: var(--blue); } .sq.l2 { background: var(--c-n2); }
+  .doll { border: 5px solid var(--blue); border-radius: 34px; padding: 22px 26px; background: color-mix(in srgb, var(--accent-soft) 80%, transparent); font: 700 28px var(--serif); color: var(--head); }
+  .doll.d2 { border-color: var(--c-nlog); } .doll.d3 { border-color: var(--c-n2); } .doll.d4 { border-color: var(--c-exp); }
+  .fibchips { display: flex; gap: 18px; align-items: center; flex-wrap: nowrap; }
+  .fibchips .ch { width: 118px; height: 118px; border-radius: 22px; border: 4px solid var(--blue); background: var(--accent-soft); display: grid; place-items: center; font: 800 52px var(--mono); color: var(--head); }
+  .fibchips .ch.s { border-color: var(--ok); background: var(--ok-soft); }
+  .fibchips .pl { font-size: 38px; color: var(--muted); }
+  .rl { display: flex; flex-direction: column; gap: 16px; align-items: center; }
+  .blk { background: var(--accent); color: #fff; border-radius: 14px; padding: 12px 30px; font: 700 30px var(--mono); }
+  :root[data-theme="dark"] .blk { color: #06121f; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .blk { color: #06121f; } }
+  .blk.b2 { background: var(--c-n2); color: #fff; }
+  .gridmini { display: grid; gap: 6px; }
+  .gridmini i { width: 34px; height: 34px; border-radius: 7px; background: var(--accent); }
+  .eq { font: 700 78px var(--serif); color: var(--head); text-align: center; line-height: 1.2; }
+  .eqc { display: grid; grid-template-columns: repeat(3, 1fr); gap: 26px; text-align: center; font-size: 30px; margin-top: 14px; }
+  .eqc div { background: var(--accent-soft); border-radius: 16px; padding: 16px 20px; color: var(--head); }
+  .fm { font: 700 66px var(--serif); text-align: center; color: var(--head); }
+  .ann { display: grid; grid-template-columns: repeat(3, 1fr); gap: 26px; margin-top: 8px; font-size: 31px; }
+  .ann div { background: var(--panel); border-radius: 18px; padding: 20px 26px; }
+  .ann b { display: block; font: 800 40px var(--mono); color: var(--accent); margin-bottom: 4px; }
+  .mini { width: 100%; height: auto; }
+  .mini text { fill: var(--muted); font-size: 22px; }
+</style>
+</head>
+<body data-autofit>
+<div id="viewport">
+<div id="stage">
+<div id="bar"></div>
+<header id="head">
+  <div class="brand"><img class="logo" src="../assets/inpt-logo.png" alt="INPT, Institut National des Postes et Télécommunications"><span class="sep"></span><span class="course">Conception et Analyse des Algorithmes</span></div>
+  <div id="chip"></div>
+</header>
+
+<section class="slide cover">
+  <div class="plate"><img src="../assets/inpt-logo.png" alt="INPT, Institut National des Postes et Télécommunications"></div>
+  <div class="eyebrow">Module M111 · Algorithmique et Programmation · AP 3</div>
+  <h1>Conception et Analyse des Algorithmes</h1>
+  <div class="sub2">Séance 5 · Glouton et programmation dynamique</div>
+  <div class="who"><b>Yassine Ben-Aboud</b><br><span>INPT · Année universitaire 2026–2027</span></div>
+  <aside class="notes">Accueil. Même format que les séances précédentes : cours avec simulations, puis le défi de la séance 5 du projet fil rouge. Le fil de la séance : la séance 4 a montré comment trier et retrouver vite ; aujourd’hui on apprend à choisir la meilleure solution parmi un nombre énorme de possibilités, de deux façons : en choisissant vite (glouton) ou en mémorisant (programmation dynamique).</aside>
+</section>
+
+<section class="slide">
+  <h2 class="title">Là où nous en sommes</h2>
+  <p class="sub">La séance 4 a donné des outils pour <b>retrouver</b> et <b>trier</b> vite. Il reste une famille de problèmes différente : <b>choisir la meilleure combinaison</b>.</p>
+  <div class="grid3">
+    <div class="panel col step" data-g="1"><span class="tag">Séance 4</span><h3>Diviser pour régner</h3><div class="small">On coupe en <b>sous-problèmes indépendants</b>, qu’on résout chacun une fois : le tri fusion en est l’exemple.</div></div>
+    <div class="panel col step" data-g="2"><span class="tag">Le défi du jour</span><h3>Optimiser</h3><div class="small">Rendre la monnaie avec le moins de pièces, remplir un sac, remplir une salle de réservations. Le nombre de combinaisons possibles est <b>énorme</b> : 2<sup>n</sup>.</div></div>
+    <div class="panel col step" data-g="3"><span class="tag">Aujourd’hui</span><h3>Deux réponses</h3><div class="small">Choisir <b>vite</b> sans jamais revenir en arrière (glouton), ou <b>mémoriser</b> les petits résultats pour ne jamais les recalculer (programmation dynamique).</div></div>
+  </div>
+  <div class="callout step" data-g="4">Pour chaque problème, la vraie question sera : <b>cette méthode donne-t-elle toujours le meilleur résultat ?</b></div>
+</section>
+
+<section class="slide">
+  <h2 class="title">Question d’échauffement</h2>
+  <p class="sub">Vous devez rendre <b>63 centimes</b> avec les pièces 50, 20, 10, 5, 2 et 1 centimes. Quel est le plus petit nombre de pièces possible ?</p>
+  <div class="grid4" style="flex:none">
+    <div class="panel step" data-g="1" style="text-align:center;font:700 40px var(--mono)">3</div>
+    <div class="panel step" data-g="1" style="text-align:center;font:700 40px var(--mono)">4</div>
+    <div class="panel step" data-g="1" style="text-align:center;font:700 40px var(--mono)">5</div>
+    <div class="panel step" data-g="1" style="text-align:center;font:700 40px var(--mono)">6</div>
+  </div>
+  <div class="callout step" data-g="2">La réponse est <b>4</b> : 50 + 10 + 2 + 1. Vous avez très probablement pris <b>la plus grosse pièce possible</b> à chaque fois, sans réfléchir. C’est exactement un algorithme <b>glouton</b>.</div>
+  <aside class="notes">Laisser 30 secondes. Beaucoup répondent 4 sans calcul : leur intuition est l’algorithme glouton. On verra plus tard qu’elle marche ici, mais pas toujours.</aside>
+</section>
+
+<section class="slide">
+  <h2 class="title">Six séances pour apprendre à concevoir et à comparer des algorithmes</h2>
+  <div class="tl">
+    <div class="nd"><div class="dot">1</div><div class="panel"><h3>Complexité</h3><div class="small">Mesurer, comparer, prévoir le coût d’un algorithme</div></div></div>
+    <div class="nd"><div class="dot">2</div><div class="panel"><h3>Structures linéaires</h3><div class="small">Mémoire en C, listes, piles, files</div></div></div>
+    <div class="nd"><div class="dot">3</div><div class="panel"><h3>Arbres et tas</h3><div class="small">Arbres binaires, ABR, tas, file de priorité</div></div></div>
+    <div class="nd"><div class="dot">4</div><div class="panel"><h3>Hachage et diviser pour régner</h3><div class="small">Tables, tri fusion, tri rapide</div></div></div>
+    <div class="nd now"><div class="dot">5</div><div class="panel"><h3>Glouton et prog. dynamique</h3><div class="small">Choix local, mémoïsation, projet</div></div></div>
+    <div class="nd"><div class="dot">6</div><div class="panel"><h3>Graphes</h3><div class="small">Parcours, plus courts chemins</div></div></div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2 class="title">Au programme aujourd’hui</h2>
+  <div class="split even">
+    <ol class="num">
+      <li class="step"><span><b>Le glouton</b><br><span class="small">choisir le meilleur du moment, et savoir quand c’est correct</span></span></li>
+      <li class="step"><span><b>La programmation dynamique</b><br><span class="small">mémoriser les sous-problèmes : Fibonacci, sac à dos, distance d’édition</span></span></li>
+      <li class="step"><span><b>Le projet fil rouge</b><br><span class="small">le défi de la séance 5 pour chaque groupe</span></span></li>
+    </ol>
+    <div class="panel navy col" style="gap:20px">
+      <span class="tag" style="color:var(--cover-accent)">Objectifs</span>
+      <h3>À la fin de la séance, vous saurez :</h3>
+      <ul class="lst sm" style="color:#E6F0FA">
+        <li>formuler un problème d’<b>optimisation</b></li>
+        <li>écrire un algorithme <b>glouton</b> et chercher un contre-exemple</li>
+        <li>repérer des <b>sous-problèmes qui se chevauchent</b></li>
+        <li>écrire une solution avec <b>mémoïsation</b> et en <b>tableau</b></li>
+        <li>choisir entre glouton, programmation dynamique et force brute</li>
+        <li>appliquer ces outils au défi de votre projet</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="slide divider">
+  <div class="plate"><img src="../assets/inpt-logo.png" alt="INPT"></div>
+  <div class="big">1</div>
+  <div class="eyebrow">Chapitre 1</div>
+  <h2>Le glouton</h2>
+  <div class="q">Peut-on construire la meilleure solution en prenant, à chaque étape, <b>le meilleur choix du moment</b> ?</div>
+</section>
+
+<section class="slide" data-ch="1" data-chname="Le glouton">
+  <h2 class="title">Des problèmes d’optimisation</h2>
+  <div class="grid3">
+    <div class="panel col step" data-g="1"><span class="tag">Rendre la monnaie</span><h3>Le moins de pièces</h3><div>Une somme à rendre, des pièces de plusieurs valeurs : on cherche la solution qui utilise <b>le moins de pièces</b>.</div></div>
+    <div class="panel col step" data-g="2"><span class="tag">Remplir un sac</span><h3>La plus grande valeur</h3><div>Des objets qui ont un poids et une valeur, un sac de capacité limitée : on cherche le chargement de <b>plus grande valeur</b>.</div></div>
+    <div class="panel col step" data-g="3"><span class="tag">Réserver une salle</span><h3>Le plus de réservations</h3><div>Des demandes qui ont une heure de début et une heure de fin : on cherche à en <b>accepter le plus possible</b>.</div></div>
+  </div>
+  <div class="keep step" data-g="4">Chaque fois, beaucoup de solutions <b>réalisables</b> existent, et on veut la <b>meilleure</b> : la solution <b>optimale</b>.</div>
+</section>
+
+<section class="slide" data-ch="1" data-chname="Le glouton">
+  <h2 class="title">Les mots de l’optimisation</h2>
+  <p class="sub">Voici le vocabulaire exact. Il servira pour le glouton comme pour la programmation dynamique.</p>
+  <div class="split even">
+    <div class="col" style="gap:20px">
+      <div class="def step" data-g="1" data-t="Solution réalisable"><div class="lead" style="font-size:28px;line-height:1.4">Une solution <b>réalisable</b> <i>S</i> respecte toutes les contraintes du problème. L’ensemble de toutes les solutions réalisables s’écrit <i>𝒮</i>.</div><div class="eq sm"><i>S</i> <span class="rel">∈</span> <i>𝒮</i></div></div>
+      <div class="def step" data-g="2" data-t="Objectif"><div class="lead" style="font-size:28px;line-height:1.4">Une fonction <b>objectif</b> <i>f</i> donne à chaque solution une valeur : un <b>coût</b> à minimiser, ou un <b>profit</b> à maximiser.</div><div class="eq sm"><i>f</i> : <i>𝒮</i> <span class="rel">→</span> ℝ</div></div>
+      <div class="def step" data-g="3" data-t="Optimum"><div class="lead" style="font-size:28px;line-height:1.4">Une solution <b>optimale</b> <i>S</i>* est une solution réalisable dont l’objectif est le meilleur de tous.</div><div class="eq sm"><i>S</i>* <span class="rel">=</span> <span class="mono" style="font-size:.8em">arg min</span> <i>f</i>(<i>S</i>)<span class="gap"></span><span style="font-size:.6em;color:var(--muted)">pour tout <i>S</i> ∈ <i>𝒮</i></span></div></div>
+    </div>
+    <div class="col" style="gap:20px">
+      <div class="def formal step" data-g="4" data-t="Cadre formel"><div class="lead">Exemple : rendre la monnaie.</div><div class="eqrow"><span class="eql">Contrainte</span><div class="eq sm"><span class="bigop"><span class="lim"><i>k</i></span><span class="sg">∑</span><span class="lim"><i>j</i> = 1</span></span> <i>c</i><sub><i>j</i></sub> <span class="rel">=</span> <i>s</i></div></div><div class="eqrow"><span class="eql">Objectif à minimiser</span><div class="eq sm"><i>f</i>(<i>S</i>) <span class="rel">=</span> <i>k</i></div></div><div class="where"><span class="wl">où</span><div class="legend"><span class="sym"><i>s</i></span><span>la somme à rendre</span><span class="sym"><i>c</i><sub><i>j</i></sub></span><span>la valeur de la j-ième pièce rendue (une pièce du système)</span><span class="sym"><i>k</i></span><span>le nombre de pièces rendues</span></div></div></div>
+      <div class="panel step" data-g="5"><b>Pour 37 centimes</b> avec 20, 10, 5, 2, 1 : la solution (20, 10, 5, 2) est réalisable, car 20 + 10 + 5 + 2 = 37, et son objectif vaut <b>4</b> pièces. Elle est aussi <b>optimale</b> : aucune solution n’en utilise moins.</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-ch="1" data-chname="Le glouton">
+  <h2 class="title">Essayer toutes les solutions ?</h2>
+  <div class="split even">
+    <div class="col" style="gap:20px">
+      <div class="panel step" data-g="1"><b>Force brute</b> : on énumère <b>toutes</b> les solutions réalisables, on garde la meilleure. C’est toujours correct.</div>
+      <div class="panel step" data-g="2"><b>Mais le nombre de solutions explose.</b> Avec n objets à prendre ou à laisser, il y a 2 × 2 × … × 2 = <b>2<sup>n</sup></b> choix possibles.</div>
+    </div>
+    <div class="col" style="gap:20px">
+      <table class="tbl step" data-g="3" style="font-size:30px">
+        <tr><th>Objets n</th><th>Choix possibles 2<sup>n</sup></th></tr>
+        <tr><td class="mono">10</td><td class="mono">1 024</td></tr>
+        <tr><td class="mono">30</td><td class="mono">1 073 741 824</td></tr>
+        <tr><td class="mono">60</td><td class="mono">1 152 921 504 606 846 976</td></tr>
+      </table>
+      <div class="callout step" data-g="4">Il faut une méthode qui <b>construit</b> la bonne solution sans tout essayer.</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-ch="1" data-chname="Le glouton">
+  <h2 class="title">Le glouton : l’idée</h2>
+  <div class="grid3">
+    <div class="panel col step" data-g="1"><span class="tag">Étape 1</span><h3>Un critère</h3><div>On choisit un <b>critère de choix</b> : « la plus grosse pièce », « la demande qui finit le plus tôt », « la meilleure valeur au kilo ».</div></div>
+    <div class="panel col step" data-g="2"><span class="tag">Étape 2</span><h3>Un choix, définitif</h3><div>À chaque étape, on prend ce qui paraît <b>le meilleur</b> selon ce critère, <b>sans regarder plus loin</b> et sans jamais revenir en arrière.</div></div>
+    <div class="panel col step" data-g="3"><span class="tag">Étape 3</span><h3>On recommence</h3><div>On répète sur ce qui <b>reste à faire</b> jusqu’à avoir une solution complète.</div></div>
+  </div>
+  <div class="split" style="flex:none;margin-top:6px">
+    <div class="panel step" data-g="4" style="font-size:30px"><b>Avantage</b> : très <b>rapide</b> et très <b>simple</b> à écrire, souvent Θ(n) ou Θ(n log n).</div>
+    <div class="callout bad step" data-g="4" style="font-size:30px"><b>Risque</b> : un choix qui paraît bon peut <b>fermer la porte</b> à la meilleure solution.</div>
+  </div>
+</section>
+
+<section class="slide" data-ch="1" data-chname="Le glouton">
+  <h2 class="title">Le glouton rend la monnaie</h2>
+  <div class="split even">
+    <div class="col" style="gap:20px">
+      <div class="panel step" data-g="1"><b>Critère</b> : la plus grosse pièce qui ne dépasse pas ce qu’il reste à rendre.</div>
+      <div class="panel step" data-g="2"><b>Exemple</b> : rendre 37 avec 20, 10, 5, 2, 1. On prend 20 (reste 17), 10 (reste 7), 5 (reste 2), 2 (reste 0).</div>
+      <div class="callout step" data-g="3">Dans la démonstration : une pièce quitte la <b>réserve</b> pour la <b>caisse</b>, et le <b>reste à rendre</b> diminue à chaque pièce.</div>
+    </div>
+    <div class="panel navy col step" data-g="4" style="gap:12px">
+      <span class="tag" style="color:var(--cover-accent)">Question à garder en tête</span>
+      <h3>Est-ce <b>optimal</b> ?</h3>
+      <div style="color:#E6F0FA">4 pièces pour 37 centimes. Peut-on faire mieux ? Nous y reviendrons.</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-ch="1" data-chname="Le glouton">
+  <h2 class="title">Le glouton rend la monnaie : démonstration</h2>
+  <div class="obj">
+    <div class="panel"><span class="tag">Objectif</span><div>Rendre 37 puis 48 centimes avec les pièces 20, 10, 5, 2 et 1.</div></div>
+    <div class="panel"><span class="tag">À observer</span><div>Les pièces qui <b>sortent de la réserve</b> une à une, toujours la plus grosse qui rentre. Le <b>reste</b> diminue.</div></div>
+    <div class="panel"><span class="tag">À essayer</span><div>Changez de somme avec les boutons. Combien de pièces au total ?</div></div>
+  </div>
+  <div id="sim-co" class="step gate"></div>
+</section>
+
+<section class="slide" data-ch="1" data-chname="Le glouton">
+  <h2 class="title">Et si les pièces étaient différentes ?</h2>
+  <div class="split even">
+    <div class="col" style="gap:20px">
+      <div class="panel step" data-g="1"><b>Un autre pays</b> utilise des pièces de <b>4, 3 et 1</b>. Il faut rendre <b>6</b>.</div>
+      <div class="panel step" data-g="2"><b>Le glouton</b> prend la plus grosse pièce : 4 (reste 2), puis 1 (reste 1), puis 1 (reste 0). <b>Trois pièces.</b></div>
+      <div class="callout warn step" data-g="3">Existe-t-il mieux ? Regardez la démonstration : une solution à <b>deux pièces</b> existe.</div>
+    </div>
+    <div class="callout step" data-g="4">Dans la démonstration : les pièces du glouton en <b>bleu</b>, la meilleure solution en <b>vert</b>. Le compteur dit qui gagne.</div>
+  </div>
+</section>
+
+<section class="slide" data-ch="1" data-chname="Le glouton">
+  <h2 class="title">Le glouton peut se tromper : démonstration</h2>
+  <div class="obj">
+    <div class="panel"><span class="tag">Objectif</span><div>Rendre 6 avec les pièces 4, 3 et 1.</div></div>
+    <div class="panel"><span class="tag">À observer</span><div>Le glouton choisit 4 <b>trop tôt</b>. Il ne peut plus revenir en arrière et finit avec <b>3 pièces</b>. La solution 3 + 3 en demande <b>2</b>.</div></div>
+    <div class="panel"><span class="tag">À essayer</span><div>Faites avancer pas à pas. À quelle étape la solution devient-elle impossible à améliorer ?</div></div>
+  </div>
+  <div id="sim-cf" class="step gate"></div>
+</section>
+
+<section class="slide" data-ch="1" data-chname="Le glouton">
+  <h2 class="title">Pourquoi le glouton échoue ici</h2>
+  <div class="split even">
+    <div class="col" style="gap:20px">
+      <div class="panel step" data-g="1"><b>Le premier choix est définitif.</b> Prendre 4 laisse un reste de 2, qu’on ne peut plus payer qu’avec 1 + 1.</div>
+      <div class="panel step" data-g="2"><b>Un bon choix local</b> (la plus grosse pièce) ne mène pas forcément à un <b>bon choix global</b>.</div>
+      <div class="callout good step" data-g="3">Avec 20, 10, 5, 2, 1, le glouton <b>marche</b> : chaque pièce est « compatible » avec les plus petites. Mais cela dépend du <b>système de pièces</b>, pas de l’algorithme.</div>
+    </div>
+    <div class="col" style="gap:20px">
+      <div class="panel step" data-g="4"><span class="tag">Méthode de travail</span><div style="margin-top:8px">Avant d’utiliser un glouton, cherchez un <b>contre-exemple</b> : un petit cas où il se trompe. En trouver un suffit pour prouver qu’il est faux.</div></div>
+      <div class="callout step" data-g="4">Pour prouver qu’il est correct, il faut une <b>vraie preuve</b>.</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-ch="1" data-chname="Le glouton">
+  <h2 class="title">Quand le glouton est-il correct ?</h2>
+  <div class="split even">
+    <div class="col" style="gap:20px">
+      <div class="txt step" data-g="1">Un algorithme glouton construit la solution <b>choix après choix</b>. Il est correct quand <b>deux propriétés</b> sont vraies.</div>
+      <div class="callout step" data-g="2"><b>Propriété de choix glouton</b> : le meilleur choix du moment peut toujours être complété en une solution <b>optimale</b>. On n’a donc jamais à le regretter.</div>
+      <div class="callout step" data-g="3"><b>Sous-structure optimale</b> : une fois le choix fait, il reste un problème <b>plus petit</b>, du même type, à résoudre de la même façon.</div>
+      <div class="callout bad step" data-g="5">Si l’une des deux est fausse, le glouton peut rendre une solution <b>correcte mais pas optimale</b>.</div>
+    </div>
+    <div class="def formal step" data-g="4" data-t="Cadre formel"><div class="lead">Soit un problème <i>P</i> et son premier choix glouton <i>x</i>.</div><div class="eqrow"><span class="eql">Choix glouton</span><div class="eq sm">∃ <i>S</i>* optimale :<span class="gap"></span><i>x</i> <span class="rel">∈</span> <i>S</i>*</div></div><div class="eqrow"><span class="eql">Sous-structure</span><div class="eq sm"><i>S</i>* ∖ { <i>x</i> } <span class="rel">optimale pour</span> <i>P</i>′</div></div><div class="eqrow"><span class="eql">Coût de l’algorithme</span><div class="eq sm"><i>T</i>(<i>n</i>) <span class="rel">=</span> <i>T</i><sub>tri</sub>(<i>n</i>) + <span class="bigop"><span class="lim"><i>n</i></span><span class="sg">∑</span><span class="lim"><i>i</i> = 1</span></span> Θ(1) <span class="rel">=</span> Θ(<i>n</i> log <i>n</i>)</div></div><div class="where"><span class="wl">où</span><div class="legend"><span class="sym"><i>P</i></span><span>le problème de départ</span><span class="sym"><i>P</i>′</span><span>le problème qui reste après le choix de <i>x</i></span><span class="sym"><i>S</i>*</span><span>une solution optimale</span><span class="sym"><i>T</i><sub>tri</sub></span><span>le coût du tri préalable des candidats, si le critère en demande un</span></div></div></div>
+  </div>
+</section>
+
+<section class="slide" data-ch="1" data-chname="Le glouton">
+  <h2 class="title">Le glouton en C : rendre la monnaie</h2>
+  <div class="split cw">
+    <pre class="code free" style="font-size:25px;line-height:1.55">#define N 5
+
+int pieces[N] = {20, 10, 5, 2, 1};   // décroissant
+
+int rendre(int somme) {
+    int nb = 0;                        // pièces rendues
+    for (int i = 0; i &lt; N; i++)
+        while (somme &gt;= pieces[i]) {
+            somme -= pieces[i];        // on rend la pièce
+            nb++;
+        }
+    return nb;
+}</pre>
+    <div class="col" style="gap:18px">
+      <div class="txt step" data-g="1">Les pièces sont rangées de la <b>plus grande à la plus petite</b> : le tableau <span class="mono">pieces</span> est le critère de choix.</div>
+      <div class="txt step" data-g="2">La boucle <span class="mono">for</span> passe d’une pièce à la suivante. La boucle <span class="mono">while</span> en rend <b>autant qu’on peut</b> avant de passer à la suivante.</div>
+      <div class="callout step" data-g="3"><span class="mono">somme</span> diminue : c’est le <b>reste à rendre</b>. Jamais on ne le remonte : le choix est définitif.</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-ch="1" data-chname="Le glouton">
+  <h2 class="title">Le glouton en C, pas à pas</h2>
+  <div class="obj">
+    <div class="panel"><span class="tag">Objectif</span><div>Suivre le code de <span class="mono">rendre</span> sur 37 centimes.</div></div>
+    <div class="panel"><span class="tag">À observer</span><div>La ligne en cours, la variable <b>somme</b> qui diminue et les pièces qui passent à la caisse. <span class="mono">N</span> et <span class="mono">pieces</span> ne sont pas des paramètres : ils sont définis <b>en haut</b>, avant la fonction.</div></div>
+    <div class="panel"><span class="tag">À essayer</span><div>Combien de fois le test du <span class="mono">while</span> est-il évalué en tout ?</div></div>
+  </div>
+  <div id="sim-co-c" class="step gate"></div>
+</section>
+
+<section class="slide" data-ch="1" data-chname="Le glouton">
+  <h2 class="title">Un autre problème : le sac à dos</h2>
+  <div class="split even">
+    <div class="col" style="gap:20px">
+      <div class="panel step" data-g="1"><b>Le problème.</b> Un sac supporte <b>50 kg</b>. Trois objets : <b>A</b> (10 kg, 60 €), <b>B</b> (20 kg, 100 €) et <b>C</b> (30 kg, 120 €). Chaque objet est pris <b>entier</b> ou laissé.</div>
+      <div class="panel step" data-g="2"><b>Un critère naturel</b> : prendre d’abord l’objet qui a la <b>meilleure valeur au kilo</b> : A (6 €/kg), puis B (5 €/kg), puis C (4 €/kg).</div>
+    </div>
+    <div class="callout step" data-g="3">Dans la démonstration : les objets <b>entrent dans le sac</b> selon le critère. Surveillez le <b>remplissage</b> et la <b>valeur</b> à la fin.</div>
+  </div>
+</section>
+
+<section class="slide" data-ch="1" data-chname="Le glouton">
+  <h2 class="title">Le glouton échoue aussi sur le sac à dos : démonstration</h2>
+  <div class="obj">
+    <div class="panel"><span class="tag">Objectif</span><div>Remplir un sac de 50 kg avec A, B et C selon la valeur au kilo.</div></div>
+    <div class="panel"><span class="tag">À observer</span><div>Le glouton prend A puis B : <b>160 €</b>, avec <b>20 kg inutilisés</b>. C ne rentre plus. Or B + C rentrent exactement et valent <b>220 €</b>.</div></div>
+    <div class="panel"><span class="tag">À essayer</span><div>Quelle combinaison de deux objets est la meilleure ? Pourquoi le critère ne la trouve-t-il pas ?</div></div>
+  </div>
+  <div id="sim-kf" class="step gate"></div>
+</section>
+
+<section class="slide" data-ch="1" data-chname="Le glouton">
+  <h2 class="title">Glouton : quand l’utiliser ?</h2>
+  <table class="tbl" style="font-size:27px">
+    <tr class="step" data-g="1"><th>Problème</th><th>Critère glouton</th><th>Résultat</th></tr>
+    <tr class="step" data-g="1"><td>Rendre la monnaie (pièces usuelles)</td><td>La plus grosse pièce</td><td><span style="color:var(--ok)"><b>Optimal</b></span></td></tr>
+    <tr class="step" data-g="2"><td>Rendre la monnaie (4, 3, 1)</td><td>La plus grosse pièce</td><td><span style="color:var(--bad)"><b>Pas toujours optimal</b></span></td></tr>
+    <tr class="step" data-g="3"><td>Réserver une salle</td><td>La demande qui finit le plus tôt</td><td><span style="color:var(--ok)"><b>Optimal</b></span></td></tr>
+    <tr class="step" data-g="3"><td>Sac à dos <b>fractionnaire</b> (on peut couper les objets)</td><td>La meilleure valeur au kilo</td><td><span style="color:var(--ok)"><b>Optimal</b></span></td></tr>
+    <tr class="step" data-g="4"><td>Sac à dos <b>0/1</b> (objets entiers)</td><td>La meilleure valeur au kilo</td><td><span style="color:var(--bad)"><b>Pas toujours optimal</b></span></td></tr>
+    <tr class="step" data-g="5"><td>Plus court chemin, arbre couvrant (séance 6)</td><td>Dijkstra, Kruskal</td><td><span style="color:var(--ok)"><b>Optimal</b></span></td></tr>
+  </table>
+  <div class="keep step" data-g="6">Le glouton est <b>rapide</b>, mais il ne vaut que si on a une <b>preuve</b> ou si on a cherché un <b>contre-exemple</b>.</div>
+</section>
+
+<section class="slide" data-ch="1" data-chname="Le glouton">
+  <h2 class="title">Un vrai problème : réserver une salle de l’INPT</h2>
+  <div class="split even">
+    <div class="col" style="gap:20px">
+      <div class="panel step" data-g="1"><b>Le contexte.</b> Une salle de TP reçoit, pour une journée, <b>neuf demandes de réservation</b> de 8 h à 18 h. Deux demandes ne peuvent pas se chevaucher.</div>
+      <div class="panel step" data-g="2"><b>Le problème.</b> Combien de demandes peut-on accepter <b>au plus</b> ? Il y a 2<sup>9</sup> = 512 sélections possibles, et le nombre grandit vite avec les demandes.</div>
+      <div class="panel step" data-g="3"><b>Trois idées de critère</b> : commencer par la demande qui <b>débute</b> le plus tôt, par la <b>plus courte</b>, ou par celle qui <b>finit</b> le plus tôt.</div>
+    </div>
+    <div class="col" style="gap:20px">
+      <div class="callout step" data-g="4">Dans la démonstration : comparez les trois critères. Chaque <b>demande acceptée</b> devient verte, les demandes <b>incompatibles</b> sont grisées. Quel critère accepte le plus de demandes ?</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-ch="1" data-chname="Le glouton">
+  <h2 class="title">Cas réel : trois critères pour une salle</h2>
+  <div id="sim-ro"></div>
+</section>
+
+<section class="slide" data-ch="1" data-chname="Le glouton">
+  <h2 class="title">Pourquoi « la fin la plus tôt » est correct</h2>
+  <div class="split even">
+    <div class="col" style="gap:20px">
+      <div class="txt step" data-g="1">Prenons une solution optimale quelconque <i>S</i>*. Soit <i>r</i><sub>1</sub> la demande qui <b>finit le plus tôt</b> de toutes, et <i>r</i><sub>a</sub> la première demande de <i>S</i>*.</div>
+      <div class="callout step" data-g="2"><b>On échange</b> : on remplace <i>r</i><sub>a</sub> par <i>r</i><sub>1</sub>. Comme <i>r</i><sub>1</sub> finit <b>au plus tôt</b>, elle ne gêne aucune autre demande de <i>S</i>*.</div>
+      <div class="callout step" data-g="4">On obtient une solution <b>aussi bonne</b> qui contient <i>r</i><sub>1</sub> : le choix glouton ne perd rien. C’est la <b>preuve par échange</b>.</div>
+    </div>
+    <div class="def formal step" data-g="3" data-t="Cadre formel"><div class="lead">Le raisonnement tient en trois lignes.</div><div class="eqrow"><span class="eql">Hypothèse</span><div class="eq sm"><i>f</i>(<i>r</i><sub>1</sub>) <span class="rel">≤</span> <i>f</i>(<i>r</i><sub>a</sub>)</div></div><div class="eqrow"><span class="eql">Conséquence</span><div class="eq sm"><i>S</i>′ <span class="rel">=</span> ( <i>S</i>* ∖ { <i>r</i><sub>a</sub> } ) ∪ { <i>r</i><sub>1</sub> }</div></div><div class="eqrow"><span class="eql">Même taille</span><div class="eq sm">| <i>S</i>′ | <span class="rel">=</span> | <i>S</i>* |</div></div><div class="where"><span class="wl">où</span><div class="legend"><span class="sym"><i>f</i>(<i>r</i>)</span><span>l’heure de fin de la demande <i>r</i></span><span class="sym"><i>S</i>*</span><span>une solution optimale, avec le plus de demandes possible</span><span class="sym"><i>S</i>′</span><span>la solution obtenue après l’échange : toujours réalisable, aussi grande que <i>S</i>*</span></div></div></div>
+  </div>
+</section>
+
+<section class="slide" data-ch="1" data-chname="Le glouton">
+  <h2 class="title">Question 1</h2>
+  <div id="q1" style="max-width:1560px"></div>
+</section>
+
+<section class="slide" data-ch="1" data-chname="Le glouton">
+  <h2 class="title">Question 2</h2>
+  <div id="q2" style="max-width:1560px"></div>
+</section>
+
+<section class="slide" data-ch="1" data-chname="Le glouton">
+  <h2 class="title">Question 3</h2>
+  <div id="q3" style="max-width:1560px"></div>
+</section>
+
+<section class="slide divider">
+  <div class="plate"><img src="../assets/inpt-logo.png" alt="INPT"></div>
+  <div class="big">2</div>
+  <div class="eyebrow">Chapitre 2</div>
+  <h2>La programmation dynamique</h2>
+  <div class="q">Comment éviter de <b>refaire dix fois le même calcul</b> quand les sous-problèmes se répètent ?</div>
+</section>
+
+<section class="slide" data-ch="2" data-chname="Programmation dynamique">
+  <h2 class="title">Quand le glouton ne suffit pas</h2>
+  <div class="grid3">
+    <div class="panel col step" data-g="1"><span class="tag">Force brute</span><h3>Correct, trop lent</h3><div>Essayer toutes les solutions donne toujours la bonne réponse, mais en <b>2<sup>n</sup></b> opérations.</div></div>
+    <div class="panel col step" data-g="2"><span class="tag">Glouton</span><h3>Rapide, pas sûr</h3><div>Un choix local définitif : rapide, mais <b>faux</b> pour le sac à dos 0/1 ou les pièces 4, 3, 1.</div></div>
+    <div class="panel col step" data-g="3"><span class="tag">Programmation dynamique</span><h3>Correct et rapide</h3><div>On résout <b>chaque sous-problème une fois</b> et on garde la réponse. On obtient la bonne solution en un temps raisonnable.</div></div>
+  </div>
+  <div class="keep step" data-g="4">Le mot « dynamique » est historique : il ne veut rien dire de plus que « <b>par étapes, en mémorisant</b> ».</div>
+</section>
+
+<section class="slide" data-ch="2" data-chname="Programmation dynamique">
+  <h2 class="title">Diviser pour régner, mais avec des doublons</h2>
+  <div class="split even">
+    <div class="col" style="gap:20px">
+      <div class="panel step" data-g="1"><b>Tri fusion</b> (séance 4) : les deux moitiés sont des sous-problèmes <b>indépendants</b>. Chacun est résolu une fois, aucun ne se répète.</div>
+      <div class="panel step" data-g="2"><b>D’autres problèmes</b> se découpent aussi en sous-problèmes, mais ils <b>se recouvrent</b> : le même sous-problème apparaît dans plusieurs branches.</div>
+      <div class="callout bad step" data-g="3">Les résoudre chaque fois qu’ils apparaissent fait <b>exploser</b> le temps de calcul.</div>
+    </div>
+    <div class="panel navy col step" data-g="4" style="gap:12px">
+      <span class="tag" style="color:var(--cover-accent)">Un exemple très simple</span>
+      <h3>La suite de Fibonacci</h3>
+      <div style="color:#E6F0FA">Un problème facile à écrire, et qui montre très bien le piège.</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-ch="2" data-chname="Programmation dynamique">
+  <h2 class="title">Fibonacci : la définition</h2>
+  <p class="sub">Un exemple très simple, qui montre pourtant tout le problème.</p>
+  <div class="split even">
+    <div class="col" style="gap:20px">
+      <div class="txt step" data-g="1">Chaque nombre est la <b>somme des deux précédents</b>. La suite commence par 0 et 1 : 0, 1, 1, 2, 3, 5, 8, 13, 21…</div>
+      <div class="callout step" data-g="3">La définition se lit comme un programme <b>récursif</b> : pour calculer <i>F</i>(<i>n</i>), on calcule deux plus petits problèmes, puis on les additionne.</div>
+    </div>
+    <div class="def formal step" data-g="2" data-t="Cadre formel"><div class="lead">La suite de Fibonacci :</div><div class="eqrow"><span class="eql">Cas de base</span><div class="eq sm"><i>F</i>(0) <span class="rel">=</span> 0<span class="gap"></span><i>F</i>(1) <span class="rel">=</span> 1</div></div><div class="eqrow"><span class="eql">Pour n ≥ 2</span><div class="eq sm"><i>F</i>(<i>n</i>) <span class="rel">=</span> <i>F</i>(<i>n</i> − 1) + <i>F</i>(<i>n</i> − 2)</div></div><div class="where"><span class="wl">où</span><div class="legend"><span class="sym"><i>F</i>(<i>n</i>)</span><span>le n-ième nombre de la suite</span><span class="sym"><i>n</i></span><span>un entier positif ou nul</span><span class="sym up">F(0), F(1)</span><span>les deux valeurs connues d’avance, qui arrêtent la récursion</span></div></div></div>
+  </div>
+</section>
+
+<section class="slide" data-ch="2" data-chname="Programmation dynamique">
+  <h2 class="title">Fibonacci en C, version récursive</h2>
+  <div class="split cw">
+    <pre class="code free" style="font-size:27px;line-height:1.6">int fib(int n) {
+    if (n &lt;= 1)
+        return n;                 // cas de base
+    return fib(n - 1) + fib(n - 2);
+}</pre>
+    <div class="col" style="gap:18px">
+      <div class="txt step" data-g="1">C’est la définition <b>recopiée telle quelle</b>. Les deux cas de base arrêtent la récursion, comme en séance 1.</div>
+      <div class="txt step" data-g="2">Chaque appel lance <b>deux autres appels</b>. L’arbre des appels grandit vite.</div>
+      <div class="callout step" data-g="3">Dans la démonstration : regardez les cases <b>orange</b>. Ce sont des calculs <b>déjà faits ailleurs</b> dans l’arbre.</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-ch="2" data-chname="Programmation dynamique">
+  <h2 class="title">Fibonacci récursif : l’arbre des appels</h2>
+  <div class="obj">
+    <div class="panel"><span class="tag">Objectif</span><div>Calculer fib(5) avec le programme récursif.</div></div>
+    <div class="panel"><span class="tag">À observer</span><div>Les appels <b>apparaissent un à un</b>. Un appel <b>orange</b> recalcule une valeur déjà obtenue. Le compteur compare les appels réels aux <b>valeurs différentes</b>.</div></div>
+    <div class="panel"><span class="tag">À essayer</span><div>Combien de fois fib(2) est-il calculé ? Et fib(1) ?</div></div>
+  </div>
+  <div id="sim-ft" class="step gate"></div>
+</section>
+
+<section class="slide" data-ch="2" data-chname="Programmation dynamique">
+  <h2 class="title">Fibonacci récursif, pas à pas</h2>
+  <div class="obj">
+    <div class="panel"><span class="tag">Objectif</span><div>Suivre le code de <span class="mono">fib</span> sur fib(5).</div></div>
+    <div class="panel"><span class="tag">À observer</span><div>La <b>ligne en cours</b>, la <b>pile d’appels</b> et les valeurs qui <b>remontent</b>. À chaque appel, <span class="mono">n</span> est le paramètre de cet appel.</div></div>
+    <div class="panel"><span class="tag">À essayer</span><div>À quel moment la pile est-elle la plus haute ? Quelle hauteur atteint-elle ?</div></div>
+  </div>
+  <div id="sim-ft-c" class="step gate"></div>
+</section>
+
+<section class="slide" data-ch="2" data-chname="Programmation dynamique">
+  <h2 class="title">Combien coûte le Fibonacci récursif ?</h2>
+  <div class="split even">
+    <div class="col" style="gap:20px">
+      <div class="txt step" data-g="1">Chaque appel en lance <b>deux autres</b> (sauf aux cas de base). On compte les appels : le nombre d’appels pour <i>n</i> est <b>un appel, plus tous ceux des deux appels fils</b>.</div>
+      <table class="tbl step" data-g="3" style="font-size:28px">
+        <tr><th>n</th><th>Appels de fib(n)</th></tr>
+        <tr><td class="mono">10</td><td class="mono">177</td></tr>
+        <tr><td class="mono">20</td><td class="mono">21 891</td></tr>
+        <tr><td class="mono">30</td><td class="mono">2 692 537</td></tr>
+        <tr><td class="mono">40</td><td class="mono">331 160 281</td></tr>
+      </table>
+      <div class="callout bad step" data-g="4">Quand n augmente de 10, le nombre d’appels est multiplié par <b>plus de 100</b> : c’est une croissance <b>exponentielle</b>.</div>
+    </div>
+    <div class="def formal step" data-g="2" data-t="Cadre formel"><div class="lead">Le nombre d’appels <i>T</i>(<i>n</i>) vérifie :</div><div class="eqrow"><span class="eql">Récurrence</span><div class="eq sm"><i>T</i>(<i>n</i>) <span class="rel">=</span> <i>T</i>(<i>n</i> − 1) + <i>T</i>(<i>n</i> − 2) + 1</div></div><div class="eqrow"><span class="eql">Solution</span><div class="eq sm"><i>T</i>(<i>n</i>) <span class="rel">=</span> Θ( <i>φ</i><sup><i>n</i></sup> )<span class="gap"></span><i>φ</i> <span class="rel">=</span> <span class="frac"><span>1 + √5</span><span>2</span></span> <span class="rel">≈</span> 1,618</div></div><div class="where"><span class="wl">où</span><div class="legend"><span class="sym"><i>T</i>(<i>n</i>)</span><span>le nombre d’appels pour calculer fib(n)</span><span class="sym"><i>φ</i></span><span>le nombre d’or : à chaque unité de n, le coût est multiplié par 1,618</span><span class="sym"><i>n</i></span><span>la position demandée dans la suite</span></div></div></div>
+  </div>
+</section>
+
+<section class="slide" data-ch="2" data-chname="Programmation dynamique">
+  <h2 class="title">Mémoriser : deux façons</h2>
+  <div class="split even">
+    <div class="col" style="gap:20px">
+      <div class="panel step" data-g="1"><b>L’idée</b> : le même calcul revient souvent ; on le fait <b>une seule fois</b> et on <b>range la réponse</b> dans un tableau.</div>
+      <div class="panel step" data-g="2"><b>Mémoïsation</b> (de haut en bas) : on garde le programme <b>récursif</b>, mais avant de calculer on <b>regarde dans le tableau</b>. Si la réponse y est, on la renvoie.</div>
+      <div class="panel step" data-g="3"><b>Tabulation</b> (de bas en haut) : on supprime la récursion. On remplit le tableau <b>dans l’ordre</b>, des petits problèmes aux grands.</div>
+    </div>
+    <div class="col" style="gap:20px">
+      <table class="tbl step" data-g="4" style="font-size:27px">
+        <tr><th></th><th>Mémoïsation</th><th>Tabulation</th></tr>
+        <tr><td>Sens</td><td>de haut en bas</td><td>de bas en haut</td></tr>
+        <tr><td>Récursion</td><td>oui</td><td>non</td></tr>
+        <tr><td>Ne calcule que</td><td>ce qui est utile</td><td>tous les états</td></tr>
+        <tr><td>Appels empilés</td><td>oui</td><td>non</td></tr>
+      </table>
+      <div class="callout step" data-g="5">Les <b>deux</b> donnent le même coût en nombre d’états. Voyons chacune.</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-ch="2" data-chname="Programmation dynamique">
+  <h2 class="title">La mémoïsation : l’idée</h2>
+  <div class="split even">
+    <div class="col" style="gap:20px">
+      <div class="panel step" data-g="1"><b>Un tableau <span class="mono">memo</span></b> garde les réponses déjà calculées. On le remplit avec <b>−1</b> pour dire « pas encore calculé ».</div>
+      <div class="panel step" data-g="2"><b>Avant de calculer</b> fib(n), on lit <span class="mono">memo[n]</span>. S’il vaut autre chose que −1, la réponse est là : <b>aucun calcul</b>.</div>
+      <div class="panel step" data-g="3"><b>Après avoir calculé</b>, on range la réponse dans <span class="mono">memo[n]</span> avant de la renvoyer.</div>
+    </div>
+    <div class="col" style="gap:20px">
+      <div class="callout step" data-g="4">Dans la démonstration : un appel <b>vert</b> trouve sa réponse dans le tableau et <b>ne s’étend pas</b>. Comparez le nombre d’appels à celui du programme naïf.</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-ch="2" data-chname="Programmation dynamique">
+  <h2 class="title">La mémoïsation : démonstration</h2>
+  <div class="obj">
+    <div class="panel"><span class="tag">Objectif</span><div>Calculer fib(6) en gardant les réponses dans un tableau.</div></div>
+    <div class="panel"><span class="tag">À observer</span><div>Les appels <b>verts</b> trouvent leur réponse : l’arbre est <b>élagué</b>. Le tableau <b>memo</b> se remplit au fur et à mesure.</div></div>
+    <div class="panel"><span class="tag">À essayer</span><div>Combien d’appels en tout ? Le programme naïf en faisait 25.</div></div>
+  </div>
+  <div id="sim-fm" class="step gate"></div>
+</section>
+
+<section class="slide" data-ch="2" data-chname="Programmation dynamique">
+  <h2 class="title">La mémoïsation en C, pas à pas</h2>
+  <div class="obj">
+    <div class="panel"><span class="tag">Objectif</span><div>Suivre le code de <span class="mono">fib</span> avec le tableau <span class="mono">memo</span>.</div></div>
+    <div class="panel"><span class="tag">À observer</span><div>La ligne en cours et le tableau <b>memo</b>. <span class="mono">MAX</span> et <span class="mono">memo</span> ne sont pas des paramètres : ils sont définis <b>en haut</b>. Remarquez les deux <span class="mono">return</span> : l’un <b>lit</b> le tableau, l’autre <b>le remplit</b>.</div></div>
+    <div class="panel"><span class="tag">À essayer</span><div>Quelles lignes ne sont exécutées qu’une seule fois par valeur de n ?</div></div>
+  </div>
+  <div id="sim-fm-c" class="step gate"></div>
+</section>
+
+<section class="slide" data-ch="2" data-chname="Programmation dynamique">
+  <h2 class="title">La tabulation : l’idée</h2>
+  <div class="split even">
+    <div class="col" style="gap:20px">
+      <div class="panel step" data-g="1"><b>Pas de récursion.</b> On sait que F(n) dépend de F(n − 1) et de F(n − 2) : il suffit de les avoir <b>déjà</b> calculés.</div>
+      <div class="panel step" data-g="2"><b>On remplit le tableau dans l’ordre</b> : F(0), F(1), puis F(2), F(3), … jusqu’à F(n).</div>
+      <div class="panel step" data-g="3"><b>À chaque case</b>, on lit les deux cases précédentes et on les additionne.</div>
+    </div>
+    <div class="col" style="gap:20px">
+      <div class="callout step" data-g="4">Dans la démonstration : le tableau se remplit <b>de gauche à droite</b>. Les deux cases lues sont <b>mises en évidence</b>.</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-ch="2" data-chname="Programmation dynamique">
+  <h2 class="title">La tabulation : démonstration</h2>
+  <div class="obj">
+    <div class="panel"><span class="tag">Objectif</span><div>Calculer fib(9) en remplissant un tableau de gauche à droite.</div></div>
+    <div class="panel"><span class="tag">À observer</span><div>Chaque case est calculée <b>une fois</b>, à partir des <b>deux cases précédentes</b> (en évidence). Rien n’est jamais recalculé.</div></div>
+    <div class="panel"><span class="tag">À essayer</span><div>Combien d’additions pour fib(9) ? Et pour fib(1 000) ?</div></div>
+  </div>
+  <div id="sim-fb" class="step gate"></div>
+</section>
+
+<section class="slide" data-ch="2" data-chname="Programmation dynamique">
+  <h2 class="title">La tabulation en C, pas à pas</h2>
+  <div class="obj">
+    <div class="panel"><span class="tag">Objectif</span><div>Suivre le code de <span class="mono">fib</span> en tabulation.</div></div>
+    <div class="panel"><span class="tag">À observer</span><div>La variable <b>i</b> qui avance, la case <span class="mono">t[i]</span> qui se remplit. <span class="mono">MAX</span> est défini <b>en haut</b> : c’est la taille du tableau. La boucle <span class="mono">for</span> remplace la récursion.</div></div>
+    <div class="panel"><span class="tag">À essayer</span><div>Quelle ligne remplace l’appel récursif du programme naïf ?</div></div>
+  </div>
+  <div id="sim-fb-c" class="step gate"></div>
+</section>
+
+<section class="slide" data-ch="2" data-chname="Programmation dynamique">
+  <h2 class="title">La programmation dynamique : le cadre formel</h2>
+  <div class="split even">
+    <div class="col" style="gap:20px">
+      <div class="txt step" data-g="1">La programmation dynamique s’applique quand le problème se découpe en <b>sous-problèmes</b> qui <b>se répètent</b>. On les résout <b>une seule fois</b> chacun, en gardant la réponse.</div>
+      <div class="callout step" data-g="2"><b>Sous-structure optimale</b> : la solution d’un problème se déduit de celles de ses sous-problèmes.</div>
+      <div class="callout step" data-g="3"><b>Chevauchement</b> : le même sous-problème revient plusieurs fois. C’est ce qui rend la mémorisation rentable.</div>
+    </div>
+    <div class="def formal step" data-g="4" data-t="Cadre formel"><div class="lead">Le coût se compte en <b>états</b> (sous-problèmes différents).</div><div class="eqrow"><span class="eql">Coût de l’algorithme</span><div class="eq sm"><i>T</i> <span class="rel">=</span> <i>N</i><sub>états</sub> × <i>c</i><sub>état</sub></div></div><div class="eqrow"><span class="eql">Pour Fibonacci</span><div class="eq sm"><i>T</i>(<i>n</i>) <span class="rel">=</span> <i>n</i> × Θ(1) <span class="rel">=</span> Θ(<i>n</i>)</div></div><div class="where"><span class="wl">où</span><div class="legend"><span class="sym"><i>N</i><sub>états</sub></span><span>le nombre de sous-problèmes différents</span><span class="sym"><i>c</i><sub>état</sub></span><span>le coût pour calculer un état à partir de ses voisins, déjà connus</span><span class="sym"><i>n</i></span><span>ici, un état par valeur de F(0), F(1), …, F(n)</span></div></div></div>
+  </div>
+</section>
+
+<section class="slide" data-ch="2" data-chname="Programmation dynamique">
+  <h2 class="title">Une recette en quatre questions</h2>
+  <div class="grid4">
+    <div class="panel col step" data-g="1"><span class="tag">1</span><h3>L’état</h3><div>Quel est le <b>petit problème</b> ? Quels paramètres le décrivent ? <span class="mono">n</span> pour Fibonacci, <span class="mono">(i, w)</span> pour le sac à dos.</div></div>
+    <div class="panel col step" data-g="2"><span class="tag">2</span><h3>La récurrence</h3><div>Comment un état se déduit-il d’états <b>plus petits</b> ? C’est la partie qui demande de la réflexion.</div></div>
+    <div class="panel col step" data-g="3"><span class="tag">3</span><h3>L’ordre</h3><div>Dans quel <b>ordre</b> remplir le tableau pour que les états lus soient <b>déjà calculés</b> ?</div></div>
+    <div class="panel col step" data-g="4"><span class="tag">4</span><h3>La réponse</h3><div>Quelle case contient le <b>résultat</b> final ? Faut-il remonter pour retrouver <b>la solution</b> elle-même ?</div></div>
+  </div>
+  <div class="keep step" data-g="5">Si vous savez répondre aux quatre questions, vous savez écrire la solution : le code suit.</div>
+</section>
+
+<section class="slide" data-ch="2" data-chname="Programmation dynamique">
+  <h2 class="title">Retour au sac à dos 0/1</h2>
+  <div class="split even">
+    <div class="col" style="gap:20px">
+      <div class="panel step" data-g="1"><b>Le glouton échouait</b> (sac de 50 kg : A, B, C). Il faut une méthode qui tient compte de <b>toutes les possibilités</b>, sans les énumérer une à une.</div>
+      <div class="panel step" data-g="2"><b>Notre exemple</b> : un sac de <b>7 kg</b> et quatre objets, chacun pris <b>entier</b> ou laissé.</div>
+      <div class="callout step" data-g="4">Question de départ : <b>quelle est la plus grande valeur</b> que l’on peut mettre dans ce sac ?</div>
+    </div>
+    <table class="tbl step" data-g="3" style="font-size:32px">
+      <tr><th>Objet</th><th>Poids</th><th>Valeur</th></tr>
+      <tr><td class="mono">1</td><td class="mono">1 kg</td><td class="mono">1 €</td></tr>
+      <tr><td class="mono">2</td><td class="mono">3 kg</td><td class="mono">4 €</td></tr>
+      <tr><td class="mono">3</td><td class="mono">4 kg</td><td class="mono">5 €</td></tr>
+      <tr><td class="mono">4</td><td class="mono">5 kg</td><td class="mono">7 €</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="slide" data-ch="2" data-chname="Programmation dynamique">
+  <h2 class="title">L’idée : raisonner sur le dernier objet</h2>
+  <div class="grid3">
+    <div class="panel col step" data-g="1"><span class="tag">Une question</span><h3>L’objet 4 est-il dans le sac ?</h3><div>On ne sait pas encore. Mais il n’y a que <b>deux possibilités</b> : il y est, ou il n’y est pas.</div></div>
+    <div class="panel col step" data-g="2"><span class="tag">S’il n’y est pas</span><h3>On l’oublie</h3><div>Il reste le <b>même problème en plus petit</b> : les objets 1 à 3, avec les <b>mêmes 7 kg</b>.</div></div>
+    <div class="panel col step" data-g="3"><span class="tag">S’il y est</span><h3>On lui laisse sa place</h3><div>Il rapporte <b>sa valeur</b>, et il reste un problème plus petit : les objets 1 à 3, avec <b>7 − 5 = 2 kg</b>.</div></div>
+  </div>
+  <div class="keep step" data-g="4">On compare les deux totaux et on garde le plus grand. Les petits problèmes se résolvent <b>de la même façon</b>.</div>
+</section>
+
+<section class="slide" data-ch="2" data-chname="Programmation dynamique">
+  <h2 class="title">Le dernier objet : démonstration</h2>
+  <div class="obj">
+    <div class="panel"><span class="tag">Objectif</span><div>Décider si l’objet 4 entre dans le sac de 7 kg.</div></div>
+    <div class="panel"><span class="tag">À observer</span><div>Les <b>deux mondes</b> : sans l’objet 4, puis avec. Dans chacun, il reste un <b>problème plus petit</b> avec moins d’objets, éventuellement moins de place. On garde le <b>meilleur total</b>.</div></div>
+    <div class="panel"><span class="tag">À essayer</span><div>Pourquoi le monde « avec l’objet 4 » ne laisse-t-il que 2 kg ?</div></div>
+  </div>
+  <div id="sim-ki" class="step gate"></div>
+</section>
+
+<section class="slide" data-ch="2" data-chname="Programmation dynamique">
+  <h2 class="title">Un carnet de réponses : la table</h2>
+  <div class="split even">
+    <div class="col" style="gap:20px">
+      <div class="panel step" data-g="1"><b>Beaucoup de petits problèmes se répètent</b> : « objets 1 à 3, 2 kg », « objets 1 à 2, 7 kg », … On les résout <b>une fois</b> et on <b>range la réponse</b>.</div>
+      <div class="panel step" data-g="2"><b>Une ligne par nombre d’objets</b> disponibles : la ligne i = « je n’ai que les i premiers objets ».</div>
+      <div class="panel step" data-g="3"><b>Une colonne par taille de sac</b> : la colonne w = « mon sac supporte w kg ».</div>
+    </div>
+    <div class="col" style="gap:20px">
+      <div class="callout step" data-g="4"><b>Une case</b> contient la <b>meilleure valeur</b> possible pour ce couple (objets disponibles, taille du sac). La réponse à la question de départ est la case en <b>bas à droite</b>.</div>
+      <div class="panel step" data-g="5"><b>Exemple</b> : la case « 3 objets, 7 kg » donne la meilleure valeur avec les objets 1 à 3 et un sac de 7 kg.</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-ch="2" data-chname="Programmation dynamique">
+  <h2 class="title">Le sac à dos 0/1 : la récurrence</h2>
+  <div class="split even">
+    <div class="col" style="gap:20px">
+      <div class="txt step" data-g="1">On regarde les objets <b>un par un</b>. Pour l’objet <i>i</i> et une capacité <i>w</i>, il n’y a que <b>deux possibilités</b>.</div>
+      <div class="callout step" data-g="2"><b>Ne pas le prendre</b> : on garde la meilleure valeur obtenue avec les <i>i</i> − 1 premiers objets.</div>
+      <div class="callout step" data-g="3"><b>Le prendre</b> (s’il rentre) : on gagne sa valeur, et il reste une capacité plus petite pour les <i>i</i> − 1 premiers objets.</div>
+    </div>
+    <div class="def formal step" data-g="4" data-t="Cadre formel"><div class="lead"><i>V</i>(<i>i</i>, <i>w</i>) : meilleure valeur avec les <i>i</i> premiers objets et une capacité <i>w</i>.</div><div class="eqrow"><span class="eql">Si l’objet ne rentre pas (<i>p</i><sub><i>i</i></sub> > <i>w</i>)</span><div class="eq sm"><i>V</i>(<i>i</i>, <i>w</i>) <span class="rel">=</span> <i>V</i>(<i>i</i> − 1, <i>w</i>)</div></div><div class="eqrow"><span class="eql">Sinon : le meilleur des deux choix</span><div class="eq sm"><i>V</i>(<i>i</i>, <i>w</i>) <span class="rel">=</span> max( <i>V</i>(<i>i</i> − 1, <i>w</i>) ,<span class="gap"></span><i>v</i><sub><i>i</i></sub> + <i>V</i>(<i>i</i> − 1, <i>w</i> − <i>p</i><sub><i>i</i></sub>) )</div></div><div class="eqrow"><span class="eql">Départ</span><div class="eq sm"><i>V</i>(0, <i>w</i>) <span class="rel">=</span> 0</div></div><div class="where"><span class="wl">où</span><div class="legend"><span class="sym"><i>p</i><sub><i>i</i></sub></span><span>le poids de l’objet <i>i</i></span><span class="sym"><i>v</i><sub><i>i</i></sub></span><span>sa valeur</span><span class="sym"><i>w</i></span><span>la capacité disponible, de 0 à <i>W</i></span><span class="sym"><i>V</i>(<i>i</i>, <i>w</i>)</span><span>la meilleure valeur pour ce sous-problème</span></div></div></div>
+  </div>
+</section>
+
+<section class="slide" data-ch="2" data-chname="Programmation dynamique">
+  <h2 class="title">Le sac à dos : démonstration</h2>
+  <div class="obj">
+    <div class="panel"><span class="tag">Objectif</span><div>Remplir la table V pour 4 objets et une capacité de 7.</div></div>
+    <div class="panel"><span class="tag">À observer</span><div>Pour chaque case : le choix <b>laisser</b> ou <b>prendre</b>, et le <b>maximum</b> retenu. À la fin, on <b>remonte</b> la table pour retrouver les objets choisis.</div></div>
+    <div class="panel"><span class="tag">À essayer</span><div>Quelle est la valeur maximale ? Quels objets prend-on ?</div></div>
+  </div>
+  <div id="sim-kn" class="step gate"></div>
+</section>
+
+<section class="slide" data-ch="2" data-chname="Programmation dynamique">
+  <h2 class="title">Le sac à dos en C, pas à pas</h2>
+  <div class="obj">
+    <div class="panel"><span class="tag">Objectif</span><div>Suivre le code qui remplit la table <span class="mono">V</span>.</div></div>
+    <div class="panel"><span class="tag">À observer</span><div>Les deux boucles <span class="mono">for</span> parcourent <b>tous les états</b>. <span class="mono">N</span>, <span class="mono">CAP</span>, <span class="mono">poids</span> et <span class="mono">valeur</span> sont définis <b>en haut</b>. Chaque case copie d’abord le choix « laisser », puis le remplace si « prendre » est meilleur.</div></div>
+    <div class="panel"><span class="tag">À essayer</span><div>Combien de fois la ligne du milieu est-elle exécutée ?</div></div>
+  </div>
+  <div id="sim-kn-c" class="step gate"></div>
+</section>
+
+<section class="slide" data-ch="2" data-chname="Programmation dynamique">
+  <h2 class="title">Le sac à dos : combien de cases, quel coût ?</h2>
+  <div class="split even">
+    <div class="col" style="gap:20px">
+      <div class="txt step" data-g="1">Chaque case de la table est un <b>état</b>, calculé en temps constant à partir de deux cases déjà remplies.</div>
+      <div class="callout step" data-g="3">Avec 100 objets et une capacité de 1 000, la table compte environ <b>100 000 cases</b> : l’énumération de tous les sous-ensembles en demanderait <b>2<sup>100</sup></b>.</div>
+      <div class="callout warn step" data-g="4">Attention : le coût dépend de la <b>valeur</b> de <i>W</i>, pas seulement du nombre d’objets. On dit que l’algorithme est <b>pseudo-polynomial</b>.</div>
+    </div>
+    <div class="def formal step" data-g="2" data-t="Cadre formel"><div class="lead">Le tableau <i>V</i> a <i>n</i> + 1 lignes et <i>W</i> + 1 colonnes.</div><div class="eqrow"><span class="eql">Nombre d’états</span><div class="eq sm"><i>N</i><sub>états</sub> <span class="rel">=</span> ( <i>n</i> + 1 ) ( <i>W</i> + 1 )</div></div><div class="eqrow"><span class="eql">Temps et mémoire</span><div class="eq sm"><i>T</i>(<i>n</i>, <i>W</i>) <span class="rel">=</span> Θ( <i>n</i> · <i>W</i> )</div></div><div class="where"><span class="wl">où</span><div class="legend"><span class="sym"><i>n</i></span><span>le nombre d’objets</span><span class="sym"><i>W</i></span><span>la capacité totale du sac</span><span class="sym"><i>T</i></span><span>comparé à Θ(2<sup><i>n</i></sup>) pour essayer tous les sous-ensembles</span></div></div></div>
+  </div>
+</section>
+
+<section class="slide" data-ch="2" data-chname="Programmation dynamique">
+  <h2 class="title">Un vrai problème : le correcteur orthographique</h2>
+  <div class="split even">
+    <div class="col" style="gap:20px">
+      <div class="panel step" data-g="1"><b>Le contexte.</b> Vous tapez <b>« chein »</b> sur votre téléphone. Le clavier propose « chien ». Comment sait-il que ces deux mots sont <b>proches</b> ?</div>
+      <div class="panel step" data-g="2"><b>Le problème.</b> Mesurer la <b>distance</b> entre le mot tapé et chaque mot du dictionnaire (plus de 50 000 mots), puis proposer les plus proches. Chaque mesure doit être <b>très rapide</b>.</div>
+      <div class="panel step" data-g="3"><b>La même technique</b> sert à comparer des textes (outil de différences), à aligner des séquences d’ADN et à rechercher des fautes de frappe.</div>
+    </div>
+    <div class="col" style="gap:20px">
+      <div class="callout step" data-g="4">Dans la démonstration : la <b>table</b> se remplit case par case, chaque case combine <b>trois voisines</b>. Le bas à droite donne la <b>distance</b>. On remonte ensuite pour lire les <b>opérations</b>.</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-ch="2" data-chname="Programmation dynamique">
+  <h2 class="title">Combien de retouches ?</h2>
+  <div class="split even">
+    <div class="col" style="gap:20px">
+      <div class="panel step" data-g="1"><b>Trois retouches possibles</b>, sur une lettre à la fois : <b>supprimer</b> une lettre, en <b>insérer</b> une, ou en <b>remplacer</b> une par une autre.</div>
+      <div class="panel step" data-g="2"><b>Chaque retouche compte pour 1.</b> Pour passer de « chein » à « chien », il y a plusieurs chemins, plus ou moins longs.</div>
+      <div class="callout step" data-g="3">La <b>distance d’édition</b> est le nombre de retouches du <b>chemin le plus court</b>. Plus elle est petite, plus les mots sont proches.</div>
+    </div>
+    <div class="col" style="gap:20px">
+      <div class="callout step" data-g="4">Dans la démonstration : les lettres <b>changent sous vos yeux</b>. Comparez un chemin à <b>6 retouches</b> et le meilleur chemin.</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-ch="2" data-chname="Programmation dynamique">
+  <h2 class="title">Les retouches : démonstration</h2>
+  <div class="obj">
+    <div class="panel"><span class="tag">Objectif</span><div>Transformer « chein » en « chien ».</div></div>
+    <div class="panel"><span class="tag">À observer</span><div>Chaque <b>retouche</b> modifie une lettre : elle disparaît, apparaît ou change. Le <b>compteur</b> monte de 1 à chaque fois. Le chemin le plus court en demande <b>2</b>.</div></div>
+    <div class="panel"><span class="tag">À essayer</span><div>Quel chemin choisiriez-vous à la main ? Combien de retouches ?</div></div>
+  </div>
+  <div id="sim-ei" class="step gate"></div>
+</section>
+
+<section class="slide" data-ch="2" data-chname="Programmation dynamique">
+  <h2 class="title">Regarder la dernière lettre</h2>
+  <div class="split even">
+    <div class="col" style="gap:18px">
+      <div class="panel step" data-g="1"><b>Pour comparer deux mots</b>, on regarde d’abord leurs <b>dernières lettres</b>. Exemple : « chat » devient « chats ».</div>
+      <div class="panel step" data-g="2"><b>Si elles sont identiques</b>, elles ne coûtent <b>rien</b>. On les retire, et il reste à comparer les <b>débuts</b> des deux mots.</div>
+      <div class="panel step" data-g="3"><b>Si elles sont différentes</b>, il y a trois façons de s’en occuper, chacune coûte <b>1</b> :</div>
+    </div>
+    <div class="col" style="gap:14px">
+      <div class="callout step" data-g="4" style="font-size:30px"><b>Supprimer</b> la dernière lettre du mot tapé : il reste à comparer <b>son début</b> avec le mot voulu entier.</div>
+      <div class="callout step" data-g="4" style="font-size:30px"><b>Insérer</b> la dernière lettre du mot voulu : il reste à comparer le mot tapé entier avec <b>le début du mot voulu</b>.</div>
+      <div class="callout step" data-g="4" style="font-size:30px"><b>Remplacer</b> l’une par l’autre : il reste à comparer les <b>deux débuts</b>.</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-ch="2" data-chname="Programmation dynamique">
+  <h2 class="title">Les questions se répètent</h2>
+  <div class="split even">
+    <div class="col" style="gap:20px">
+      <div class="panel step" data-g="1"><b>Chaque possibilité</b> pose une question <b>plus petite</b>, sur des débuts de mots. Chacune se traite de la même façon : on regarde la dernière lettre.</div>
+      <div class="panel step" data-g="2"><b>Il y a un arrêt</b> : si un mot est vide, la distance est le nombre de lettres de l’autre (autant d’insertions ou de suppressions).</div>
+      <div class="callout bad step" data-g="3">Comme pour Fibonacci, la <b>même petite question</b> revient dans plusieurs branches : on la recalcule pour rien.</div>
+    </div>
+    <div class="callout step" data-g="4">Dans la démonstration : l’arbre des questions se déploie. Une question <b>orange</b> a déjà été posée ailleurs. Remontez ensuite les réponses : chaque case garde <b>1 + le meilleur</b> de ses trois possibilités.</div>
+  </div>
+</section>
+
+<section class="slide" data-ch="2" data-chname="Programmation dynamique">
+  <h2 class="title">Les questions se répètent : démonstration</h2>
+  <div class="obj">
+    <div class="panel"><span class="tag">Objectif</span><div>Calculer la distance entre deux petits mots en regardant la dernière lettre.</div></div>
+    <div class="panel"><span class="tag">À observer</span><div>Un arbre de <b>questions sur des débuts de mots</b>. Les nœuds <b>orange</b> sont des questions déjà posées. Les réponses remontent, le <b>meilleur chemin</b> est en vert.</div></div>
+    <div class="panel"><span class="tag">À essayer</span><div>Quelles questions apparaissent plusieurs fois ? Combien sont vraiment différentes ?</div></div>
+  </div>
+  <div id="sim-er" class="step gate"></div>
+</section>
+
+<section class="slide" data-ch="2" data-chname="Programmation dynamique">
+  <h2 class="title">On range les réponses : une table</h2>
+  <div class="split even">
+    <div class="col" style="gap:20px">
+      <div class="panel step" data-g="1"><b>Toutes les questions</b> sont du même type : « distance entre les <b>i premières lettres</b> du mot tapé et les <b>j premières lettres</b> du mot voulu ».</div>
+      <div class="panel step" data-g="2"><b>Il y en a peu</b> : une pour chaque couple (i, j). On les range dans une <b>table</b>, une seule fois chacune.</div>
+      <div class="panel step" data-g="3"><b>Lecture de la table</b> : la ligne i = le début du mot tapé, la colonne j = le début du mot voulu, la case = leur distance.</div>
+    </div>
+    <div class="col" style="gap:20px">
+      <div class="callout step" data-g="4">On remplit des plus <b>petits débuts</b> aux plus grands : quand on arrive à une case, ses <b>trois voisines</b> sont déjà calculées.</div>
+      <div class="callout step" data-g="5">La réponse est la case <b>en bas à droite</b> : la distance entre les mots entiers.</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-ch="2" data-chname="Programmation dynamique">
+  <h2 class="title">La distance d’édition : le cadre formel</h2>
+  <div class="split even">
+    <div class="col" style="gap:20px">
+      <div class="txt step" data-g="1">La <b>distance d’édition</b> entre deux mots est le plus petit nombre d’opérations élémentaires pour passer de l’un à l’autre : <b>insérer</b>, <b>supprimer</b> ou <b>remplacer</b> une lettre.</div>
+      <div class="callout step" data-g="2">On compare les <b>débuts</b> des deux mots : les <i>i</i> premières lettres de <i>a</i> et les <i>j</i> premières lettres de <i>b</i>. Chaque couple (<i>i</i>, <i>j</i>) est un état.</div>
+      <div class="callout step" data-g="4">Trois voisines suffisent : la case <b>au-dessus</b> (suppression), <b>à gauche</b> (insertion), <b>en diagonale</b> (remplacement ou lettre identique).</div>
+    </div>
+    <div class="def formal step" data-g="3" data-t="Cadre formel"><div class="lead"><i>d</i>(<i>i</i>, <i>j</i>) : distance entre les <i>i</i> premières lettres de <i>a</i> et les <i>j</i> premières de <i>b</i>.</div><div class="eqrow"><span class="eql">Départ</span><div class="eq sm"><i>d</i>(<i>i</i>, 0) <span class="rel">=</span> <i>i</i><span class="gap"></span><i>d</i>(0, <i>j</i>) <span class="rel">=</span> <i>j</i></div></div><div class="eqrow"><span class="eql">Récurrence</span><div class="eq sm"><i>d</i>(<i>i</i>, <i>j</i>) <span class="rel">=</span> min( <i>d</i>(<i>i</i> − 1, <i>j</i>) + 1 ,<span class="gap"></span><i>d</i>(<i>i</i>, <i>j</i> − 1) + 1 ,<span class="gap"></span><i>d</i>(<i>i</i> − 1, <i>j</i> − 1) + <i>δ</i> )</div></div><div class="eqrow"><span class="eql">Remplacement</span><div class="eq sm"><i>δ</i> <span class="rel">=</span> 0 si <i>a</i><sub><i>i</i></sub> = <i>b</i><sub><i>j</i></sub>, sinon 1</div></div><div class="where"><span class="wl">où</span><div class="legend"><span class="sym"><i>a</i><sub><i>i</i></sub></span><span>la i-ième lettre du premier mot</span><span class="sym"><i>b</i><sub><i>j</i></sub></span><span>la j-ième lettre du second mot</span><span class="sym"><i>δ</i></span><span>le coût du remplacement : nul si les lettres sont identiques</span><span class="sym"><i>d</i></span><span>un état : sa valeur est déjà connue pour les trois cases voisines</span></div></div></div>
+  </div>
+</section>
+
+<section class="slide" data-ch="2" data-chname="Programmation dynamique">
+  <h2 class="title">Cas réel : le correcteur propose des mots</h2>
+  <div id="sim-ed"></div>
+</section>
+
+<section class="slide" data-ch="2" data-chname="Programmation dynamique">
+  <h2 class="title">Trois stratégies, un même but : bien choisir</h2>
+  <table class="tbl" style="font-size:25px">
+    <tr class="step" data-g="1"><th></th><th>Force brute</th><th>Glouton</th><th>Programmation dynamique</th></tr>
+    <tr class="step" data-g="1"><td><b>Idée</b></td><td>Tout essayer</td><td>Un choix local, définitif</td><td>Sous-problèmes mémorisés</td></tr>
+    <tr class="step" data-g="2"><td><b>Optimal ?</b></td><td>Toujours</td><td>Seulement avec une preuve</td><td>Toujours (si bien posé)</td></tr>
+    <tr class="step" data-g="2"><td><b>Coût</b></td><td>Θ(2<sup>n</sup>) souvent</td><td>Θ(n) à Θ(n log n)</td><td>Θ(états × coût par état)</td></tr>
+    <tr class="step" data-g="3"><td><b>Exemple</b></td><td>Tous les sous-ensembles d’objets</td><td>Réservation de salle, monnaie usuelle</td><td>Sac à dos 0/1, distance d’édition</td></tr>
+    <tr class="step" data-g="3"><td><b>Piège</b></td><td>Explose très vite</td><td>Un contre-exemple suffit à le défaire</td><td>Table trop grande si W est grand</td></tr>
+  </table>
+  <div class="keep step" data-g="4">Réflexe : <b>1.</b> essayer un glouton et chercher un <b>contre-exemple</b> ; <b>2.</b> sinon, chercher les <b>états</b> et la <b>récurrence</b>.</div>
+</section>
+
+<section class="slide" data-ch="2" data-chname="Programmation dynamique">
+  <h2 class="title">Question 4</h2>
+  <div id="q4" style="max-width:1560px"></div>
+</section>
+
+<section class="slide" data-ch="2" data-chname="Programmation dynamique">
+  <h2 class="title">Question 5</h2>
+  <div id="q5" style="max-width:1560px"></div>
+</section>
+
+<section class="slide" data-ch="2" data-chname="Programmation dynamique">
+  <h2 class="title">Question 6</h2>
+  <div id="q6" style="max-width:1560px"></div>
+</section>
+
+<section class="slide" data-ch="2" data-chname="Programmation dynamique">
+  <h2 class="title">Question 7</h2>
+  <div id="q7" style="max-width:1560px"></div>
+</section>
+
+<section class="slide" data-ch="2" data-chname="Programmation dynamique">
+  <h2 class="title">Question 8</h2>
+  <div id="q8" style="max-width:1560px"></div>
+</section>
+
+<section class="slide divider">
+  <div class="plate"><img src="../assets/inpt-logo.png" alt="INPT"></div>
+  <div class="big">3</div>
+  <div class="eyebrow">Projet</div>
+  <h2>Le projet fil rouge</h2>
+  <div class="q">Où votre projet doit-il <b>optimiser</b> quelque chose, et avec quelle méthode ?</div>
+</section>
+
+<section class="slide" data-ch="3" data-chname="Projet fil rouge">
+  <h2 class="title">Le projet à la séance 5</h2>
+  <div class="grid3">
+    <div class="panel col step" data-g="1"><span class="tag">Ce que vous avez</span><h3>Quatre séances d’outils</h3><div>Mesures de coût, listes et files, arbres et tas, hachage et tris. Votre projet est déjà <b>modélisé</b> et mesuré en partie.</div></div>
+    <div class="panel col step" data-g="2"><span class="tag">Nouvel élément</span><h3>Choisir au mieux</h3><div>Votre projet contient une <b>décision d’optimisation</b> : ce qui coûte le moins, rapporte le plus, remplit le mieux avec des ressources limitées.</div></div>
+    <div class="panel col step" data-g="3"><span class="tag">Votre travail</span><h3>Comparer des méthodes</h3><div>Écrire une solution <b>gloutonne</b> et une solution par <b>programmation dynamique</b>, puis comparer leur <b>résultat</b> et leur <b>temps</b>.</div></div>
+  </div>
+  <div class="keep step" data-g="4">Le défi de la séance 5 de <b>votre</b> projet est écrit dans l’onglet <b>Projets</b> de la page du cours.</div>
+</section>
+
+<section class="slide" data-ch="3" data-chname="Projet fil rouge">
+  <h2 class="title">Le défi de la séance 5 : la démarche</h2>
+  <div class="grid4">
+    <div class="panel col step" data-g="1"><span class="tag">1</span><h3>Formuler</h3><div>Quel est le <b>critère</b> à optimiser dans votre projet ? Quelles sont les <b>contraintes</b> ?</div></div>
+    <div class="panel col step" data-g="2"><span class="tag">2</span><h3>Essayer un glouton</h3><div>Proposez un <b>critère de choix</b>. Cherchez un <b>contre-exemple</b> : en trouvez-vous un ?</div></div>
+    <div class="panel col step" data-g="3"><span class="tag">3</span><h3>Écrire les états</h3><div>Si le glouton échoue : quels sont les <b>états</b> ? Quelle est la <b>récurrence</b> ?</div></div>
+    <div class="panel col step" data-g="4"><span class="tag">4</span><h3>Mesurer</h3><div>Comparez les deux solutions sur des données de <b>tailles croissantes</b> : valeur obtenue et temps.</div></div>
+  </div>
+  <div class="callout step" data-g="5">Ce qui compte pour l’évaluation : <b>pourquoi</b> votre méthode est correcte (ou pourquoi elle ne l’est pas), plus que la quantité de code.</div>
+</section>
+
+<section class="slide" data-ch="3" data-chname="Projet fil rouge">
+  <h2 class="title">Où en est votre projet</h2>
+  <table class="tbl" style="font-size:27px">
+    <tr class="step" data-g="1"><th>Séance</th><th>Nouvel outil</th><th>Votre projet</th></tr>
+    <tr class="step" data-g="1"><td><b>1</b></td><td>Complexité</td><td>Solution naïve mesurée</td></tr>
+    <tr class="step" data-g="1"><td><b>2</b></td><td>Listes, piles, files</td><td>Ordre d’arrivée respecté</td></tr>
+    <tr class="step" data-g="1"><td><b>3</b></td><td>Arbres, tas</td><td>Retrouver dans l’ordre, servir le plus prioritaire</td></tr>
+    <tr class="step" data-g="1"><td><b>4</b></td><td>Hachage, tris</td><td>Accès direct, gros volumes triés</td></tr>
+    <tr class="step" data-g="2"><td><b>5</b></td><td><b>Glouton, programmation dynamique</b></td><td><b>Choisir au mieux avec des ressources limitées</b></td></tr>
+    <tr class="step" data-g="3"><td><b>6</b></td><td>Graphes</td><td>Représenter un réseau, trouver un meilleur chemin</td></tr>
+  </table>
+  <div class="callout step" data-g="4">La soutenance approche : gardez des <b>mesures</b> et des <b>choix justifiés</b> à chaque séance. Le rapport se construit au fil du cours.</div>
+</section>
+
+<section class="slide" data-ch="Bilan" data-chname="Bilan">
+  <h2 class="title">À retenir</h2>
+  <div class="col" style="gap:10px;flex:1;justify-content:center">
+    <div class="panel step" style="padding:8px 34px"><b>Optimisation</b> : parmi des solutions réalisables, on cherche l’<b>optimale</b>. Force brute : correcte, en <b>Θ(2<sup>n</sup>)</b>.</div>
+    <div class="panel step" style="padding:8px 34px"><b>Glouton</b> : un critère, un choix définitif à chaque étape. <b>Rapide</b> (Θ(n) à Θ(n log n)), mais optimal <b>seulement avec une preuve</b>. Un seul contre-exemple le réfute.</div>
+    <div class="panel step" style="padding:8px 34px"><b>Exemples</b> : la fin la plus tôt est optimale pour réserver une salle ; la valeur au kilo ne l’est pas pour le sac à dos 0/1.</div>
+    <div class="panel step" style="padding:8px 34px"><b>Programmation dynamique</b> : sous-structure optimale et <b>sous-problèmes qui se chevauchent</b>. Chaque état est calculé <b>une seule fois</b> : coût Θ(états × coût par état).</div>
+    <div class="panel step" style="padding:8px 34px"><b>Mémoïsation</b> (récursive, avec cache) et <b>tabulation</b> (tableau rempli en boucle) : deux façons d’écrire la même solution. Fibonacci passe de Θ(1,618<sup>n</sup>) à <b>Θ(n)</b>.</div>
+    <div class="panel step" style="padding:8px 34px"><b>Cas réels</b> : sac à dos en Θ(n·W), distance d’édition en Θ(|a|·|b|). <b>Projet</b> : formuler le critère, tester un glouton, puis les états.</div>
+  </div>
+</section>
+
+<section class="slide" data-ch="Suite" data-chname="Suite">
+  <h2 class="title">TP, projet et prochaine séance</h2>
+  <div class="grid3">
+    <div class="panel col"><span class="tag">TP 5 · en C</span><h3>Glouton et programmation dynamique</h3>
+      <ul class="lst sm"><li>Exercices de cours (papier)</li><li>Rendre la monnaie</li><li>Fibonacci : naïf, mémoïsation, tabulation</li><li>Sac à dos et distance d’édition</li></ul>
+      <div class="small" style="margin-top:auto">À remettre en fin de séance, avec la partie papier.</div></div>
+    <div class="panel col"><span class="tag">Projet fil rouge · en Python</span><h3>Le défi de la séance 5</h3>
+      <ul class="lst sm"><li>Formuler le critère à optimiser</li><li>Essayer un glouton, chercher un contre-exemple</li><li>Écrire les états si besoin</li><li>Comparer résultats et temps</li></ul>
+      <div class="small" style="margin-top:auto">Votre défi est dans l’onglet Projets.</div></div>
+    <div class="panel navy col"><span class="tag" style="color:var(--cover-accent)">Séance 6</span><h3>Graphes</h3>
+      <ul class="lst sm" style="color:#E6F0FA"><li>Représenter un réseau</li><li>Parcours en largeur et en profondeur</li><li>Plus court chemin : Dijkstra</li><li>Arbre couvrant : Kruskal</li></ul>
+      <div class="small" style="margin-top:auto">Dijkstra et Kruskal sont deux algorithmes gloutons.</div></div>
+  </div>
+  <div class="keep">Merci de votre attention. Des questions ?</div>
+</section>
+
+<div id="foot"><span><b>Yassine Ben-Aboud</b> · Séance 5 · Glouton et programmation dynamique</span></div>
+<div id="nav">
+  <button id="b-prev" aria-label="Précédent" title="Précédent">◀</button>
+  <button id="b-next" aria-label="Suivant" title="Suivant">▶</button>
+  <button id="b-ov" aria-label="Aperçu" title="Aperçu (O)">▦</button>
+  <button id="b-theme" aria-label="Thème" title="Thème (T)">◐</button>
+  <button id="b-full" aria-label="Plein écran" title="Plein écran (F)">⛶</button>
+  <button id="b-help" aria-label="Aide" title="Aide (?)">?</button>
+  <span id="count"></span>
+</div>
+<div id="notes"></div>
+<div id="overview" class="ov"><h4>Plan de la séance</h4><div class="grid"></div></div>
+<div id="help" class="ov"><h4>Raccourcis</h4>
+  <table>
+    <tr><td><kbd>→</kbd> <kbd>Espace</kbd></td><td>Suivant (révèle d’abord les éléments cachés)</td></tr>
+    <tr><td><kbd>←</kbd></td><td>Précédent</td></tr>
+    <tr><td><kbd>O</kbd></td><td>Aperçu de toutes les diapositives</td></tr>
+    <tr><td><kbd>N</kbd></td><td>Notes de l’enseignant</td></tr>
+    <tr><td><kbd>T</kbd></td><td>Thème clair ou sombre</td></tr>
+    <tr><td><kbd>F</kbd></td><td>Plein écran</td></tr>
+    <tr><td><kbd>Échap</kbd></td><td>Fermer un panneau</td></tr>
+  </table>
+  <p class="small" style="margin-top:20px">Astuce : ajoutez <span class="mono">?all</span> à l’adresse pour tout afficher d’un coup.</p>
+</div>
+</div>
+</div>
+
+<script src="../assets/sim.js?v=1796920885087"></script>
+<script src="../assets/sim2.js?v=1796920885087"></script>
+<script src="../assets/sim3.js?v=1796920885087"></script>
+<script src="../assets/sim4.js?v=1796920885087"></script>
+<script src="../assets/sim4b.js?v=1796920885087"></script>
+<script src="../assets/sim4c.js?v=1796920885087"></script>
+<script src="../assets/sim5.js?v=1796920885087"></script>
+<script>
+(function () {
+  var S3 = Sim3, S4 = Sim4, S5 = Sim5, h = Sim.h;
+  [].forEach.call(document.querySelectorAll('[data-pc]'), function (e) { e.innerHTML = Sim.pc(e.textContent); });
+  var INL = { B: 1, I: 1, EM: 1, STRONG: 1, BR: 1, SUB: 1, SUP: 1, A: 1 };
+  [].forEach.call(document.querySelectorAll('.panel.col'), function (p) {
+    var kids = [].slice.call(p.childNodes), run = [];
+    function flush() { if (!run.length) return; var d = document.createElement('div'); p.insertBefore(d, run[0]); run.forEach(function (n) { d.appendChild(n); }); run = []; }
+    kids.forEach(function (n) {
+      var inline = (n.nodeType === 3 && n.textContent.trim() !== '') || (n.nodeType === 1 && (INL[n.tagName] || (n.tagName === 'SPAN' && n.className.indexOf('kw') >= 0)));
+      if (inline) run.push(n); else flush();
+    });
+    flush();
+  });
+  S5.coins('#sim-co', { noCode: true });
+  S5.coins('#sim-co-c');
+  S5.coinsFail('#sim-cf');
+  S5.knapFail('#sim-kf');
+  S5.rooms('#sim-ro');
+  S5.fibTree('#sim-ft', { noCode: true });
+  S5.fibTree('#sim-ft-c');
+  S5.fibMemo('#sim-fm', { noCode: true });
+  S5.fibMemo('#sim-fm-c');
+  S5.fibTab('#sim-fb', { noCode: true });
+  S5.fibTab('#sim-fb-c');
+  S5.knap('#sim-kn', { noCode: true });
+  S5.knap('#sim-kn-c');
+  S5.edit('#sim-ed');
+  if (S5.knapIdea) S5.knapIdea('#sim-ki');
+  if (S5.editIdea) S5.editIdea('#sim-ei');
+  if (S5.editRec) S5.editRec('#sim-er');
+
+  Sim.quiz('#q1', { q: 'Pièces de 12, 5 et 1 centimes. On rend 15 centimes avec le glouton « la plus grosse pièce d’abord ». Que se passe-t-il ?', opts: ['4 pièces, alors que 3 suffisent (5 + 5 + 5)', '3 pièces, c’est optimal', '2 pièces', 'Impossible de rendre 15'], ans: 0, why: 'Le glouton prend 12 (reste 3), puis 1, 1, 1 : quatre pièces. Mais 5 + 5 + 5 = 15 n’en demande que trois. Le système 12, 5, 1 est un contre-exemple : le glouton n’y est pas optimal.' });
+  Sim.quiz('#q2', { q: 'Pour accepter le plus de demandes de réservation d’une salle, quel critère glouton est correct ?', opts: ['La demande qui commence le plus tôt', 'La demande la plus courte', 'La demande qui finit le plus tôt', 'La demande en conflit avec le moins d’autres'], ans: 2, why: 'La demande qui finit le plus tôt laisse le plus de temps libre pour la suite : c’est la preuve par échange vue en cours. Les trois autres critères ont chacun un contre-exemple, que la démonstration montrait.' });
+  Sim.quiz('#q3', { q: 'Pour quelle variante du sac à dos le critère « meilleure valeur au kilo d’abord » donne-t-il toujours l’optimum ?', opts: ['Objets entiers : 0/1', 'Objets que l’on peut couper : fractionnaire', 'Aucune', 'Les deux'], ans: 1, why: 'Quand on peut couper les objets, on remplit le sac jusqu’à la dernière fraction avec le meilleur rapport valeur/poids : pas de place perdue. Avec des objets entiers, de la place inutilisée peut empêcher de prendre un meilleur ensemble.' });
+  Sim.quiz('#q4', { q: 'Le fib(n) récursif naïf fait environ 1,618<sup>n</sup> appels. Pour n = 40, quel est l’ordre de grandeur ?', opts: ['Quelques dizaines', 'Quelques milliers', 'Quelques centaines de millions', 'Quelques milliards de milliards'], ans: 2, why: 'On a exactement 331 160 281 appels pour fib(40) : plus de 300 millions. Avec la mémoïsation, il n’en faut qu’environ 2n = 80.' });
+  Sim.quiz('#q5', { q: 'Avec la mémoïsation, quel est le coût de fib(n) ?', opts: ['Θ(log n)', 'Θ(n)', 'Θ(n²)', 'Θ(1,618<sup>n</sup>)'], ans: 1, why: 'Il y a n + 1 états différents, F(0) à F(n). Chacun est calculé une seule fois, en temps constant à partir de deux voisins : Θ(n).' });
+  Sim.quiz('#q6', { q: 'Sac à dos 0/1 avec 100 objets et une capacité de 1 000. Combien de cases contient la table V ?', opts: ['Environ 100', 'Environ 1 100', 'Environ 100 000', 'Environ 2<sup>100</sup>'], ans: 2, why: 'La table a (n + 1)(W + 1) = 101 × 1 001 = 101 101 cases : environ 100 000. Chaque case se calcule en temps constant. Énumérer tous les sous-ensembles demanderait 2<sup>100</sup> essais.' });
+  Sim.quiz('#q7', { q: 'Quelle est la distance d’édition entre « kitten » et « sitting » ?', opts: ['2', '3', '4', '7'], ans: 1, why: 'Trois opérations suffisent : remplacer k par s (sitten), remplacer e par i (sittin), insérer g à la fin (sitting). Aucune solution en deux opérations n’existe.' });
+  Sim.quiz('#q8', { q: 'On veut rendre la monnaie de façon <b>optimale</b> avec des pièces de 4, 3 et 1, pour une somme quelconque. Quelle méthode garantit le résultat ?', opts: ['Le glouton « la plus grosse pièce »', 'La programmation dynamique', 'Le hachage', 'Un tri rapide'], ans: 1, why: 'Le glouton échoue (6 = 4 + 1 + 1 contre 3 + 3). La programmation dynamique garantit l’optimum : état = la somme restante, récurrence = 1 + le minimum de c(s − p) sur les pièces p, en Θ(s × nombre de pièces).' });
+})();
+</script>
+<script src="../assets/deck4.js?v=1796920885087"></script>
+</body>
+</html>

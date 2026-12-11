@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TP 5 · Glouton et programmation dynamique</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Source+Serif+4:wght@600;700&display=swap">
+<link rel="stylesheet" href="../assets/theme.css">
+<link rel="stylesheet" href="../assets/doc.css">
+</head>
+<body data-tp="tp5" data-seance="5" data-titre="TP 5 · Glouton et programmation dynamique" data-fichiers="tp5.c">
+<header class="top"><div class="gut">
+  <div class="plate"><img src="../assets/inpt-logo.png" alt="INPT, Institut National des Postes et Télécommunications"></div>
+  <div class="eyebrow">Conception et Analyse des Algorithmes · Séance 5</div>
+  <h1>TP 5 · Glouton et programmation dynamique</h1>
+  <div class="meta"><span>Durée : 1 heure de programmation et 20 minutes d’exercices sur papier</span><span>Langage : C</span><span>Yassine Ben-Aboud</span></div>
+  <nav class="links"><a href="../index.html">Accueil du cours</a><a href="slides.html">Diaporama</a><a class="cur" href="tp.html">Sujet du TP 5</a><button class="tbtn" id="theme" type="button">Thème clair / sombre</button></nav>
+</div></header>
+
+<div class="gut layout">
+<aside class="toc"><h4>Sommaire</h4>
+  <a href="#identite">Vos informations</a>
+  <a href="#mode">Mode d’emploi</a>
+  <a href="#demarrer">Pour démarrer</a>
+  <a href="#p0">Partie 0 · Exercices de cours</a>
+  <a href="#p1">Partie 1 · Rendre la monnaie</a>
+  <a href="#p2">Partie 2 · Fibonacci</a>
+  <a href="#p3">Partie 3 · Le sac à dos</a>
+  <a href="#p4">Partie 4 · Distance d’édition</a>
+  <a href="#envoi">Envoyer le compte rendu</a>
+  <a href="#aide">Aide</a>
+</aside>
+<article>
+
+<h2 id="identite">Vos informations</h2>
+<div class="ident">
+  <label>Nom<input id="f-nom" data-k="nom" autocomplete="family-name" placeholder="Nom de famille"></label>
+  <label>Prénom<input id="f-prenom" data-k="prenom" autocomplete="given-name" placeholder="Prénom"></label>
+  <label>Groupe ou filière<input id="f-groupe" data-k="groupe" placeholder="Par exemple : 1A, groupe 2"></label>
+  <label>Binôme (facultatif)<input id="f-binome" data-k="binome" placeholder="Nom et prénom de votre binôme"></label>
+</div>
+<p class="small" style="font-size:14px;color:var(--muted);margin-top:10px">Ces informations figureront dans votre fichier de compte rendu. Tout ce que vous saisissez dans cette page est enregistré automatiquement dans votre navigateur : vous pouvez fermer la page et reprendre plus tard, sur le même ordinateur.</p>
+
+<h2 id="mode">Mode d’emploi du TP</h2>
+<div class="stepline"><b class="num">1</b><div><b>Renseignez vos informations</b> ci-dessus.</div></div>
+<div class="stepline"><b class="num">2</b><div>Faites la <b>partie 0</b> (exercices sur papier ou directement dans cette page), puis <b>téléchargez</b> <code>tp5.c</code>, <b>complétez</b> les TODO et <b>testez</b> votre programme partie par partie.</div></div>
+<div class="stepline"><b class="num">3</b><div><b>Remplissez les tableaux</b> de cette page avec ce que votre programme affiche, et <b>répondez aux questions</b>.</div></div>
+<div class="stepline"><b class="num">4</b><div><b>Exportez</b> votre compte rendu en JSON (section « Envoyer le compte rendu »), puis déposez dans le devoir du TP 5 sur <b>Classroom</b> <b>deux fichiers</b> : le JSON et votre <code>tp5.c</code> complété. Le TP se remet <b>à la fin de la séance</b>.</div></div>
+<div class="callout">Dans ce TP, vous <b>prédisez avant d’exécuter</b> : vos prédictions comptent autant que les mesures. Les comptages (appels, additions, pièces) ne dépendent pas de la machine : vous devez retrouver les mêmes nombres que vos voisins. Le programme vous dit lui-même si une valeur est correcte : <code>OK</code> ou <code>à corriger</code>.</div>
+
+<h2 id="demarrer">Pour démarrer</h2>
+<p>Vous allez comparer deux manières de <b>choisir au mieux</b> : le <b>glouton</b> (un choix local définitif) et la <b>programmation dynamique</b> (des sous-problèmes mémorisés). Sur la monnaie, sur Fibonacci puis sur le sac à dos, vous verrez quand le glouton suffit, quand il se trompe, et ce que la mémorisation change au coût.</p>
+<p><a class="btn" href="../files/s5/tp5.c" download>Télécharger tp5.c</a></p>
+<pre class="code" data-lang="terminal">gcc tp5.c -o tp5 -O0 -Wall
+./tp5            # sous Windows : tp5.exe</pre>
+<p>Le fichier contient des constantes définies par <code>#define</code> (<code>MAXS</code>, <code>MAXF</code>, <code>MAXOBJ</code>, <code>MAXCAP</code>, <code>MAXL</code>, <code>INF</code>), des tableaux globaux fournis (<code>minp</code>, <code>memo</code>, <code>V</code>, <code>D</code>), des fonctions fournies (<code>fib_naif</code>, <code>sac_glouton</code>, <code>afficher_table</code>, <code>verifier</code>…) et sept fonctions à écrire, marquées <code>TODO 1</code> à <code>TODO 7</code> (les TODO 6 et 7 sont facultatifs). Les fonctions <code>partie1()</code> à <code>partie4()</code> font les expériences et affichent <code>OK</code> ou <code>à corriger</code>. Au départ, seule la partie 1 est active : dans <code>main</code>, vous activerez les suivantes une par une.</p>
+
+<h2 id="p0">Partie 0 · Exercices de cours <span class="dur">20 min, sur papier</span></h2>
+<p>Huit exercices courts sur le glouton et la programmation dynamique. Répondez directement dans cette page (ou sur une feuille, que vous photographierez : dans ce cas écrivez « voir feuille » dans la case). Ces réponses font partie de votre compte rendu.</p>
+
+<h3>Exercice 1 · Rendre la monnaie avec le glouton</h3>
+<p>Rendez <b>37 centimes</b> avec les pièces 20, 10, 5, 2 et 1, en prenant toujours <b>la plus grosse pièce</b> qui ne dépasse pas ce qu’il reste à rendre. Notez, étape par étape, la pièce rendue et le reste (laissez vides les lignes inutiles).</p>
+<div class="tw"><table class="tbl" data-table="td1" data-title="Exercice 1 · rendre 37 avec le glouton">
+  <tr><th class="num">Étape</th><th>Pièce rendue</th><th>Reste à rendre</th></tr>
+  <tr><td class="num">1</td><td data-in></td><td data-in></td></tr>
+  <tr><td class="num">2</td><td data-in></td><td data-in></td></tr>
+  <tr><td class="num">3</td><td data-in></td><td data-in></td></tr>
+  <tr><td class="num">4</td><td data-in></td><td data-in></td></tr>
+  <tr><td class="num">5</td><td data-in></td><td data-in></td></tr>
+</table></div>
+<ol>
+  <li data-q="td1_q1">Combien de pièces au total ? Existe-t-il une solution avec moins de pièces ? Justifiez en une phrase.</li>
+</ol>
+
+<h3>Exercice 2 · Quand le glouton se trompe</h3>
+<p>On change de système de pièces. Pour chaque cas, notez ce que rend le glouton, puis cherchez la meilleure solution (indice : elle n’utilise pas la plus grosse pièce).</p>
+<div class="tw"><table class="tbl" data-table="td2" data-title="Exercice 2 · contre-exemples">
+  <tr><th>Pièces et somme</th><th>Pièces rendues par le glouton</th><th>Nombre de pièces (glouton)</th><th>Meilleure solution</th><th>Nombre de pièces (meilleure)</th></tr>
+  <tr><td>{4, 3, 1}, somme 6</td><td data-in></td><td data-in></td><td data-in></td><td data-in></td></tr>
+  <tr><td>{12, 5, 1}, somme 15</td><td data-in></td><td data-in></td><td data-in></td><td data-in></td></tr>
+</table></div>
+<ol>
+  <li data-q="td2_q1">Que montrent ces deux cas ? Pourquoi un seul contre-exemple suffit-il à prouver qu’un algorithme glouton est faux ?</li>
+</ol>
+
+<h3>Exercice 3 · Réserver une salle</h3>
+<p>Une salle reçoit six demandes de réservation pour une journée. Deux demandes ne peuvent pas se chevaucher (une demande peut commencer à l’heure où l’autre finit).</p>
+<div class="tw"><table class="tbl">
+  <tr><th>Demande</th><th>Début</th><th>Fin</th></tr>
+  <tr><td><b>A</b></td><td class="num">8 h</td><td class="num">18 h</td></tr>
+  <tr><td><b>B</b></td><td class="num">9 h</td><td class="num">11 h</td></tr>
+  <tr><td><b>C</b></td><td class="num">10 h</td><td class="num">12 h</td></tr>
+  <tr><td><b>D</b></td><td class="num">11 h</td><td class="num">13 h</td></tr>
+  <tr><td><b>E</b></td><td class="num">13 h</td><td class="num">15 h</td></tr>
+  <tr><td><b>F</b></td><td class="num">15 h</td><td class="num">17 h</td></tr>
+</table></div>
+<div class="tw"><table class="tbl" data-table="td3" data-title="Exercice 3 · réserver une salle">
+  <tr><th>Critère glouton</th><th>Demandes retenues (dans l’ordre)</th><th>Nombre de demandes</th></tr>
+  <tr><td>Début le plus tôt</td><td data-in></td><td data-in></td></tr>
+  <tr><td>Fin la plus tôt</td><td data-in></td><td data-in></td></tr>
+</table></div>
+<ol>
+  <li data-q="td3_q1">Quel critère donne le plus de demandes ? Expliquez pourquoi choisir la demande qui <b>finit le plus tôt</b> laisse le plus de place pour la suite.</li>
+</ol>
+
+<h3>Exercice 4 · Le sac à dos : on coupe ou on ne coupe pas</h3>
+<p>Un sac supporte <b>50 kg</b>. Objets : <b>A</b> (10 kg, 60 €), <b>B</b> (20 kg, 100 €), <b>C</b> (30 kg, 120 €). Le glouton prend d’abord l’objet qui a la meilleure valeur <b>au kilo</b>.</p>
+<div class="tw"><table class="tbl" data-table="td4a" data-title="Exercice 4 · valeur au kilo">
+  <tr><th>Objet</th><th>Valeur par kg (valeur ÷ poids)</th></tr>
+  <tr><td>A</td><td data-in></td></tr>
+  <tr><td>B</td><td data-in></td></tr>
+  <tr><td>C</td><td data-in></td></tr>
+</table></div>
+<div class="tw"><table class="tbl" data-table="td4b" data-title="Exercice 4 · valeurs obtenues">
+  <tr><th>Situation</th><th>Valeur dans le sac (en €)</th></tr>
+  <tr><td>glouton, si l’on peut <b>couper</b> les objets (le dernier est pris en partie)</td><td data-in></td></tr>
+  <tr><td>glouton, si les objets sont pris <b>entiers</b> (0/1)</td><td data-in></td></tr>
+  <tr><td>meilleure solution possible avec des objets entiers (0/1)</td><td data-in></td></tr>
+</table></div>
+<ol>
+  <li data-q="td4_q1">Pourquoi le glouton est-il optimal quand on peut couper les objets, mais pas quand on les prend entiers ?</li>
+</ol>
+
+<h3>Exercice 5 · Les appels de Fibonacci</h3>
+<p>Dessinez sur une feuille l’arbre des appels de <code>fib_naif(5)</code> (chaque appel avec n ≥ 2 lance <code>fib(n − 1)</code> et <code>fib(n − 2)</code>), puis comptez.</p>
+<div class="tw"><table class="tbl" data-table="td5" data-title="Exercice 5 · arbre des appels de fib(5)">
+  <tr><th>Question</th><th>Votre réponse</th></tr>
+  <tr><td>nombre total d’appels, en comptant le premier</td><td data-in></td></tr>
+  <tr><td>nombre de valeurs <b>différentes</b> de n appelées</td><td data-in></td></tr>
+  <tr><td>combien de fois <code>fib(3)</code> est-il appelé ?</td><td data-in></td></tr>
+  <tr><td>combien de fois <code>fib(2)</code> est-il appelé ?</td><td data-in></td></tr>
+  <tr><td>combien de fois <code>fib(1)</code> est-il appelé ?</td><td data-in></td></tr>
+</table></div>
+
+<h3>Exercice 6 · Mémoïser ou remplir un tableau</h3>
+<p>Calculez <b>fib(7)</b> en remplissant un tableau de gauche à droite (tabulation) : <code>t[0] = 0</code>, <code>t[1] = 1</code>, puis chaque case est la somme des deux précédentes.</p>
+<div class="tw"><table class="tbl" data-table="td6a" data-title="Exercice 6 · tableau t pour fib(7)">
+  <tr><th>i</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th></tr>
+  <tr><td>t[i]</td><td class="num">0</td><td class="num">1</td><td data-in></td><td data-in></td><td data-in></td><td data-in></td><td data-in></td><td data-in></td></tr>
+</table></div>
+<div class="tw"><table class="tbl" data-table="td6b" data-title="Exercice 6 · compter">
+  <tr><th>Question</th><th>Votre réponse</th></tr>
+  <tr><td>nombre d’additions de la tabulation pour fib(7)</td><td data-in></td></tr>
+  <tr><td>nombre d’appels de <code>fib_memo(7)</code> (chaque appel compté, cas de base et réponses déjà connues compris)</td><td data-in></td></tr>
+  <tr><td>nombre d’appels de <code>fib_naif(7)</code></td><td data-in></td></tr>
+</table></div>
+<ol>
+  <li data-q="td6_q1">Pour calculer fib(40), quelle méthode préférez-vous : naïve, mémoïsation ou tabulation ? Donnez l’ordre de grandeur du nombre d’opérations de chacune.</li>
+</ol>
+
+<h3>Exercice 7 · La table du sac à dos 0/1</h3>
+<p>Quatre objets : (1 kg, 1 €), (3 kg, 4 €), (4 kg, 5 €), (5 kg, 7 €), et un sac de <b>7 kg</b>. La case « objets 1 à i, sac de w kg » contient la meilleure valeur possible. Pour chaque case, comparez <b>laisser</b> l’objet (case du dessus) et le <b>prendre</b> (sa valeur plus la case de la ligne du dessus, décalée de son poids vers la gauche). Les deux premières lignes sont données.</p>
+<div class="tw"><table class="tbl" data-table="td7" data-title="Exercice 7 · table du sac à dos">
+  <tr><th>Objets disponibles \ sac de w kg</th><th>0 kg</th><th>1 kg</th><th>2 kg</th><th>3 kg</th><th>4 kg</th><th>5 kg</th><th>6 kg</th><th>7 kg</th></tr>
+  <tr><td>0 objet</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr>
+  <tr><td>objet 1 (1 kg, 1 €)</td><td class="num">0</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">1</td></tr>
+  <tr><td>objets 1 à 2 (+ objet 2 : 3 kg, 4 €)</td><td class="num">0</td><td data-in></td><td data-in></td><td data-in></td><td data-in></td><td data-in></td><td data-in></td><td data-in></td></tr>
+  <tr><td>objets 1 à 3 (+ objet 3 : 4 kg, 5 €)</td><td class="num">0</td><td data-in></td><td data-in></td><td data-in></td><td data-in></td><td data-in></td><td data-in></td><td data-in></td></tr>
+  <tr><td>objets 1 à 4 (+ objet 4 : 5 kg, 7 €)</td><td class="num">0</td><td data-in></td><td data-in></td><td data-in></td><td data-in></td><td data-in></td><td data-in></td><td data-in></td></tr>
+</table></div>
+<ol>
+  <li data-q="td7_q1">Quelle est la valeur maximale ? En remontant la table (case du bas à droite, puis vers le haut : l’objet i est pris si la valeur change entre la ligne i − 1 et la ligne i), quels objets sont dans le sac ?</li>
+</ol>
+
+<h3>Exercice 8 · La distance d’édition</h3>
+<p>Combien de retouches (supprimer, insérer ou remplacer une lettre) pour transformer <b>« chat »</b> en <b>« chien »</b> ? Remplissez la table : la case (i, j) est la plus petite valeur parmi « case du dessus + 1 », « case de gauche + 1 » et « case en diagonale + 0 si les deux lettres sont identiques, + 1 sinon ». La ligne et la colonne du début sont données.</p>
+<div class="tw"><table class="tbl" data-table="td8" data-title="Exercice 8 · distance d’édition chat → chien">
+  <tr><th>Début de « chat » \ début de « chien »</th><th>∅</th><th>c</th><th>ch</th><th>chi</th><th>chie</th><th>chien</th></tr>
+  <tr><td>∅</td><td class="num">0</td><td class="num">1</td><td class="num">2</td><td class="num">3</td><td class="num">4</td><td class="num">5</td></tr>
+  <tr><td>c</td><td class="num">1</td><td data-in></td><td data-in></td><td data-in></td><td data-in></td><td data-in></td></tr>
+  <tr><td>ch</td><td class="num">2</td><td data-in></td><td data-in></td><td data-in></td><td data-in></td><td data-in></td></tr>
+  <tr><td>cha</td><td class="num">3</td><td data-in></td><td data-in></td><td data-in></td><td data-in></td><td data-in></td></tr>
+  <tr><td>chat</td><td class="num">4</td><td data-in></td><td data-in></td><td data-in></td><td data-in></td><td data-in></td></tr>
+</table></div>
+<ol>
+  <li data-q="td8_q1">Quelle est la distance ? Écrivez les retouches d’un chemin le plus court (lisez la table de la case en bas à droite vers la case en haut à gauche).</li>
+</ol>
+
+<h2 id="p1">Partie 1 · Rendre la monnaie <span class="dur">20 min</span></h2>
+<p>Le tableau <code>pieces[]</code> contient les valeurs des pièces <b>de la plus grande à la plus petite</b>, <code>np</code> est leur nombre. Les deux fonctions renvoient le nombre de pièces rendues (ou <code>-1</code> si l’on ne peut pas rendre la somme exactement).</p>
+<div class="step-tp"><b>1.1 · TODO 1</b> Écrivez <code>rendre_glouton(int pieces[], int np, int somme)</code> : pour chaque pièce, de la plus grande à la plus petite, tant que <code>somme >= pieces[i]</code>, retirez la pièce de la somme et comptez-la. C’est le code vu en cours, avec les pièces en paramètre.</div>
+<div class="step-tp"><b>1.2 · TODO 2</b> Écrivez <code>rendre_pd(int pieces[], int np, int somme)</code> : le tableau global <code>minp[s]</code> contient le nombre minimal de pièces pour rendre <code>s</code>. On a <code>minp[0] = 0</code> ; pour <code>s</code> de 1 à <code>somme</code>, on essaie chaque pièce <code>p</code> qui rentre (<code>p &lt;= s</code>) et on garde le plus petit <code>minp[s - p] + 1</code>. Initialisez <code>minp[s]</code> à <code>INF</code> avant les essais.</div>
+<div class="step-tp"><b>1.3</b> <b>Avant d’exécuter</b>, prédisez pour chaque ligne du tableau ci-dessous ce que donneront le glouton et la programmation dynamique (utilisez la partie 0). Exécutez et recopiez ce qui s’affiche.</div>
+<div class="tw"><table class="tbl" data-table="p1a" data-title="Partie 1 · glouton contre programmation dynamique">
+  <tr><th>Pièces et somme</th><th>Glouton (prédiction)</th><th>Glouton (programme)</th><th>Prog. dynamique (prédiction)</th><th>Prog. dynamique (programme)</th></tr>
+  <tr><td>{20, 10, 5, 2, 1}, somme 37</td><td data-in></td><td data-in></td><td data-in></td><td data-in></td></tr>
+  <tr><td>{4, 3, 1}, somme 6</td><td data-in></td><td data-in></td><td data-in></td><td data-in></td></tr>
+  <tr><td>{12, 5, 1}, somme 15</td><td data-in></td><td data-in></td><td data-in></td><td data-in></td></tr>
+</table></div>
+<p>Le programme affiche aussi le tableau <code>minp</code> pour {4, 3, 1}, de la somme 0 à 6, et <b>compte les sommes</b> pour lesquelles le glouton n’est pas optimal. Recopiez-les.</p>
+<div class="tw"><table class="tbl" data-table="p1b" data-title="Partie 1 · le tableau minp et les écarts">
+  <tr><th>Observation</th><th>Résultat du programme</th></tr>
+  <tr><td><code>minp[0]</code> à <code>minp[6]</code> pour {4, 3, 1} (sept nombres)</td><td data-in></td></tr>
+  <tr><td>sommes de 1 à 100 où le glouton n’est pas optimal, pour {20, 10, 5, 2, 1}</td><td data-in></td></tr>
+  <tr><td>sommes de 1 à 30 où le glouton n’est pas optimal, pour {4, 3, 1}</td><td data-in></td></tr>
+  <tr><td>sommes de 1 à 60 où le glouton n’est pas optimal, pour {12, 5, 1}</td><td data-in></td></tr>
+</table></div>
+<p><b>Questions</b></p>
+<ol>
+  <li data-q="p1_q1">Dans <code>minp</code> pour {4, 3, 1}, comment la case 6 se déduit-elle des cases précédentes ? Quelle pièce « essaie » chaque essai, et laquelle gagne ?</li>
+  <li data-q="p1_q2">Le glouton est-il toujours optimal avec les pièces {20, 10, 5, 2, 1} ? Et avec {4, 3, 1} ou {12, 5, 1} ? Qu’est-ce qui change d’un système à l’autre ?</li>
+  <li data-q="p1_q3">Comparez le coût des deux fonctions avec Θ : combien d’opérations pour une somme s et np pièces ? Pourquoi la programmation dynamique « paye-t-elle » plus cher, et à quoi ce supplément sert-il ?</li>
+</ol>
+
+<h2 id="p2">Partie 2 · Fibonacci : naïf, mémoïsation, tableau <span class="dur">15 min</span></h2>
+<p>La fonction <code>fib_naif</code> est fournie : c’est la définition recopiée. Le compteur <code>nb_appels</code> compte chaque appel de fonction (ou, pour la tabulation, chaque addition). Les trois versions doivent donner les <b>mêmes valeurs</b>, avec des coûts très différents.</p>
+<div class="step-tp"><b>2.1 · TODO 3</b> Écrivez <code>fib_memo(int n)</code> avec le tableau global <code>memo</code> (rempli de <code>-1</code> par <code>memo_init()</code>, fournie) : comptez l’appel (<code>nb_appels++</code>), renvoyez <code>n</code> si <code>n &lt;= 1</code>, renvoyez <code>memo[n]</code> s’il est différent de <code>-1</code>, sinon calculez <code>memo[n] = fib_memo(n - 1) + fib_memo(n - 2)</code> puis renvoyez-le.</div>
+<div class="step-tp"><b>2.2 · TODO 4</b> Écrivez <code>fib_tab(int n)</code> : sans récursion, avec un tableau local <code>t[MAXF]</code>. Mettez <code>t[0] = 0</code> et <code>t[1] = 1</code>, puis une boucle <code>for</code> de 2 à <code>n</code> qui remplit <code>t[i]</code> à partir des deux cases précédentes (<code>nb_appels++</code> à chaque addition).</div>
+<div class="step-tp"><b>2.3</b> Activez <code>partie2()</code> dans <code>main</code>. <b>Avant d’exécuter</b>, prédisez le nombre d’appels de <code>fib_memo(10)</code> et le nombre d’additions de <code>fib_tab(10)</code> (utilisez l’exercice 6). Puis recopiez le tableau complet. La colonne « temps » (en millisecondes) dépend de la machine : elle est donnée à titre indicatif.</div>
+<div class="tw"><table class="tbl" data-table="p2a" data-title="Partie 2 · prédictions pour n = 10">
+  <tr><th>Grandeur</th><th>Prédiction</th><th>Résultat du programme</th></tr>
+  <tr><td>appels de <code>fib_memo(10)</code></td><td data-in></td><td data-in></td></tr>
+  <tr><td>additions de <code>fib_tab(10)</code></td><td data-in></td><td data-in></td></tr>
+</table></div>
+<div class="tw"><table class="tbl" data-table="p2b" data-title="Partie 2 · coût de Fibonacci">
+  <tr><th class="num">n</th><th>fib(n)</th><th>Appels naïf</th><th>Appels mémoïsation</th><th>Additions tabulation</th><th>Temps naïf (ms)</th></tr>
+  <tr><td class="num">10</td><td data-in></td><td data-in></td><td data-in></td><td data-in></td><td data-in></td></tr>
+  <tr><td class="num">20</td><td data-in></td><td data-in></td><td data-in></td><td data-in></td><td data-in></td></tr>
+  <tr><td class="num">30</td><td data-in></td><td data-in></td><td data-in></td><td data-in></td><td data-in></td></tr>
+  <tr><td class="num">40</td><td data-in></td><td data-in></td><td data-in></td><td data-in></td><td data-in></td></tr>
+</table></div>
+<div class="warn" style="margin:12px 0"><b>Attention</b> : ne lancez <b>jamais</b> <code>fib_naif</code> pour n supérieur à 40. Le nombre d’appels est multiplié par environ 1,6 à chaque unité de n.</div>
+<p><b>Questions</b></p>
+<ol>
+  <li data-q="p2_q1">Pour la version naïve, de combien est multiplié le nombre d’appels quand n augmente de 10 ? Quelle famille de croissance reconnaissez-vous ?</li>
+  <li data-q="p2_q2">Pour la mémoïsation, trouvez la formule du nombre d’appels en fonction de n (comparez avec 2n − 1). Pourquoi chaque valeur de fib n’est-elle calculée qu’<b>une seule fois</b> ?</li>
+  <li data-q="p2_q3">Mémoïsation ou tabulation : quelle est la différence de principe (sens de calcul, récursion) ? Que coûte chacune en mémoire, avec Θ ? Laquelle risque d’empiler beaucoup d’appels pour un grand n ?</li>
+</ol>
+
+<h2 id="p3">Partie 3 · Le sac à dos 0/1 <span class="dur">20 min</span></h2>
+<p>Les tableaux <code>poids[]</code> et <code>valeur[]</code> décrivent <b>n</b> objets (l’objet numéro i a pour poids <code>poids[i - 1]</code> et pour valeur <code>valeur[i - 1]</code>), le sac a pour capacité <code>cap</code>. La table <code>V[i][w]</code> est globale (déclarée avec <code>MAXOBJ</code> et <code>MAXCAP</code>, définis en haut) : <code>V[i][w]</code> est la meilleure valeur avec les <code>i</code> premiers objets et un sac de <code>w</code> kg.</p>
+<div class="step-tp"><b>3.1 · TODO 5</b> Écrivez <code>sac_a_dos(int n, int cap, int poids[], int valeur[])</code> : remplissez <code>V[0][w] = 0</code> pour tout <code>w</code>, puis, pour <code>i</code> de 1 à <code>n</code> et <code>w</code> de 0 à <code>cap</code>, commencez par <code>V[i][w] = V[i - 1][w]</code> (laisser l’objet), puis, si <code>poids[i - 1] &lt;= w</code>, essayez de le prendre : <code>valeur[i - 1] + V[i - 1][w - poids[i - 1]]</code>, et gardez le meilleur. Renvoyez <code>V[n][cap]</code>.</div>
+<div class="step-tp"><b>3.2</b> Activez <code>partie3()</code>. <b>Avant d’exécuter</b>, repérez dans votre exercice 7 la valeur maximale et les objets choisis. Le programme affiche la table <code>V</code> : comparez-la à la vôtre. La fonction fournie <code>sac_glouton</code> donne le résultat du glouton « meilleure valeur au kilo ».</div>
+<div class="step-tp"><b>3.3 · TODO 6 (facultatif)</b> Écrivez <code>reconstruire(int n, int cap, int poids[], int choisi[])</code> : en partant de <code>w = cap</code> et <code>i = n</code>, remontez la table. Si <code>V[i][w] != V[i - 1][w]</code>, l’objet <code>i</code> est pris (<code>choisi[i - 1] = 1</code>) et <code>w</code> diminue de son poids ; sinon il n’est pas pris.</div>
+<div class="tw"><table class="tbl" data-table="p3a" data-title="Partie 3 · résultats du programme">
+  <tr><th>Cas</th><th>Valeur maximale (programmation dynamique)</th><th>Glouton valeur au kilo</th><th>Objets choisis (TODO 6)</th></tr>
+  <tr><td>4 objets (1,1) (3,4) (4,5) (5,7), sac de 7 kg</td><td data-in></td><td data-in></td><td data-in></td></tr>
+  <tr><td>A, B, C, sac de 50 kg</td><td data-in></td><td data-in></td><td>—</td></tr>
+</table></div>
+<p><b>Questions</b></p>
+<ol>
+  <li data-q="p3_q1">Dans l’exemple de 7 kg, le glouton « valeur au kilo » donne 8 et la programmation dynamique 9. Expliquez par un raisonnement sur les poids pourquoi le glouton rate l’optimum.</li>
+  <li data-q="p3_q2">Combien de cases contient la table <code>V</code> pour n objets et une capacité W ? En déduire le coût en temps de <code>sac_a_dos</code> avec Θ, puis le comparer aux 2<sup>n</sup> sous-ensembles à tester par force brute (pour n = 30 et W = 1 000).</li>
+  <li data-q="p3_q3">Pourquoi dit-on que Θ(n · W) peut être mauvais même si n est petit ? (Pensez à W = un milliard.)</li>
+</ol>
+
+<h2 id="p4">Partie 4 · La distance d’édition <span class="dur">10 min, facultative</span></h2>
+<p>C’est le calcul du correcteur orthographique vu en cours. Les mots sont des chaînes C (<code>const char *</code>), la table globale <code>D</code> est déclarée avec <code>MAXL</code> (longueur maximale d’un mot).</p>
+<div class="step-tp"><b>4.1 · TODO 7</b> Écrivez <code>dist_edition(const char *a, const char *b)</code> : avec <code>na = strlen(a)</code> et <code>nb = strlen(b)</code>, remplissez <code>D[i][0] = i</code> et <code>D[0][j] = j</code>, puis, pour chaque <code>(i, j)</code>, le <b>plus petit</b> de <code>D[i-1][j] + 1</code>, <code>D[i][j-1] + 1</code> et <code>D[i-1][j-1] + cout</code>, où <code>cout</code> vaut 0 si <code>a[i-1] == b[j-1]</code> et 1 sinon. Renvoyez <code>D[na][nb]</code>.</div>
+<div class="step-tp"><b>4.2</b> Activez <code>partie4()</code> et recopiez les distances, après avoir prédit celles qui sont faciles à voir.</div>
+<div class="tw"><table class="tbl" data-table="p4" data-title="Partie 4 · distances d’édition">
+  <tr><th>Paire de mots</th><th>Prédiction</th><th>Résultat du programme</th></tr>
+  <tr><td>chat → chats</td><td data-in></td><td data-in></td></tr>
+  <tr><td>chein → chien</td><td data-in></td><td data-in></td></tr>
+  <tr><td>kitten → sitting</td><td data-in></td><td data-in></td></tr>
+  <tr><td>chat → chien</td><td data-in></td><td data-in></td></tr>
+</table></div>
+<ol>
+  <li data-q="p4_q1">Pour « chein » → « chien », le correcteur propose « chien ». Pourquoi une distance de 2 suffit-elle ? Un dictionnaire de 50 000 mots : combien de cases de table calcule-t-on au plus pour classer tous les candidats, avec des mots d’au plus 8 lettres ?</li>
+</ol>
+
+<h2 id="envoi">Envoyer le compte rendu</h2>
+<div class="callout">Votre compte rendu se compose de <b>deux fichiers</b> : l’export JSON de cette page (qui contient aussi la partie 0) et votre <code>tp5.c</code> complété.</div>
+<div class="stepline"><b class="num">1</b><div><b>Vérifiez</b> que votre programme compile sans erreur, que les parties 1, 2 et 3 affichent <code>OK</code> partout et que les valeurs sont les mêmes que sur votre table papier. Cochez ensuite :
+  <label class="chk"><input type="checkbox" data-k="code_c_ok"> J’ai complété et testé <code>tp5.c</code> (TODO 1 à 5, et 6 ou 7 si possible)</label></div></div>
+<div class="stepline"><b class="num">2</b><div><b>Exportez</b> votre compte rendu. Le fichier <code>TP5_NOM_Prenom.json</code> contient vos informations, les tableaux, vos réponses et l’état de la case à cocher.
+  <div class="btns"><button class="btn" id="btn-export" type="button">Exporter mon compte rendu (JSON)</button><button class="btn sec" id="btn-copy" type="button">Copier le JSON</button></div>
+  <div id="export-msg" class="msg" role="status"></div></div></div>
+<div class="stepline"><b class="num">3</b><div><b>Déposez</b> dans le devoir du TP 5 sur <b>Classroom</b>, en une seule remise, les deux fichiers : <code>TP5_NOM_Prenom.json</code> et <code>tp5.c</code>. Renommez le fichier de code avec votre nom (par exemple <code>tp5_NOM.c</code>), puis cliquez sur « Remettre ». Si vous avez fait des exercices sur une feuille, déposez aussi sa photo.</div></div>
+<div class="warn" style="margin-top:16px"><b>Reprendre un travail plus tard</b><br>Sur le même ordinateur, la page se souvient de tout. Sur un autre ordinateur, importez votre JSON : <label class="btn sec" style="cursor:pointer;margin-left:6px">Importer un JSON<input id="file-import" type="file" accept=".json,application/json" style="display:none"></label> <button class="btn sec" id="btn-reset" type="button" style="margin-left:6px">Tout effacer</button></div>
+<div class="savebar"><span id="save-status">Brouillon enregistré dans ce navigateur.</span><b id="progress"></b></div>
+
+<h2 id="aide">Aide</h2>
+<details><summary>TODO 1 : le glouton rend toujours -1</summary><div>Après les boucles, <code>somme</code> doit valoir 0. Si ce n’est pas le cas, une pièce a été oubliée ou le tableau n’est pas trié de la plus grande à la plus petite. Vérifiez que la boucle <code>while</code> est <b>à l’intérieur</b> de la boucle <code>for</code> sur les pièces.</div></details>
+<details><summary>TODO 2 : les valeurs de minp sont énormes</summary><div>Avant d’essayer les pièces pour la somme <code>s</code>, mettez <code>minp[s] = INF</code>. Ensuite, n’utilisez la pièce <code>p</code> que si <code>p &lt;= s</code>, sinon <code>minp[s - p]</code> sortirait du tableau. N’oubliez pas <code>minp[0] = 0</code>.</div></details>
+<details><summary>TODO 3 : fib_memo donne de mauvaises valeurs</summary><div>Le tableau <code>memo</code> doit être rempli de <code>-1</code> avant chaque calcul (c’est le rôle de <code>memo_init()</code>, déjà appelée par <code>partie2()</code>). Dans votre fonction, testez <code>memo[n] != -1</code> <b>après</b> le cas de base, et rangez le résultat dans <code>memo[n]</code> avant de le renvoyer.</div></details>
+<details><summary>TODO 4 : fib_tab plante ou donne 0</summary><div>Pensez à <code>t[1] = 1</code> avant la boucle, et à partir de <code>i = 2</code>. Le tableau <code>t</code> est local : sa taille est <code>MAXF</code>, donc ne demandez pas <code>n</code> supérieur à 49.</div></details>
+<details><summary>TODO 5 : la valeur du sac est trop petite ou trop grande</summary><div>Respectez l’ordre : d’abord <code>V[i][w] = V[i - 1][w];</code> (laisser), puis, seulement si <code>poids[i - 1] &lt;= w</code>, comparez avec « prendre ». Le décalage se lit dans la ligne du dessus : <code>V[i - 1][w - poids[i - 1]]</code>. Attention : l’objet numéro i a pour poids <code>poids[i - 1]</code> (les tableaux commencent à 0).</div></details>
+<details><summary>TODO 6 : les objets choisis semblent faux</summary><div>La remontée se fait de <code>i = n</code> vers <code>i = 1</code>, et <code>w</code> change <b>uniquement</b> quand un objet est pris. Le test est <code>V[i][w] != V[i - 1][w]</code>.</div></details>
+<details><summary>TODO 7 : la distance est trop grande ou trop petite</summary><div>Les quatre ingrédients : première ligne et première colonne (<code>D[i][0] = i</code>, <code>D[0][j] = j</code>), le coût de remplacement (0 si les lettres sont égales, 1 sinon), puis le <b>plus petit</b> des trois voisins. Les lettres comparées sont <code>a[i - 1]</code> et <code>b[j - 1]</code>.</div></details>
+<details><summary>La compilation affiche des avertissements sur long ou sur %ld</summary><div>Sous Windows, <code>long</code> fait 32 bits : c’est suffisant pour ce TP (fib(40) vaut 102 334 155). Gardez les formats <code>%ld</code> du fichier fourni.</div></details>
+<details><summary>Le bouton d’export ne télécharge rien</summary><div>Utilisez « Copier le JSON », collez le contenu dans un fichier texte nommé <code>TP5_NOM_Prenom.json</code>, puis déposez ce fichier.</div></details>
+</article>
+</div>
+<script src="../assets/doc.js"></script>
+<script src="../assets/tp.js"></script>
+</body>
+</html>
